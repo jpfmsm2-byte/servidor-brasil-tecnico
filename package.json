@@ -1,7 +1,7 @@
 {
-  "name": "servidor-brasil-tecnico-oficial",
-  "version": "1.0.0",
-  "description": "Sistema próprio e independente do Servidor Brasil Técnico Oficial",
+  "name": "servidor-brasil-tecnico",
+  "version": "2.0.0",
+  "description": "Plataforma Oficial de Solucoes GSM - Servidor Brasil Tecnico",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -12,6 +12,6 @@
     "express": "^4.18.2",
     "jsonwebtoken": "^9.0.2",
     "node-cron": "^3.0.3",
-    "sqlite3": "^5.1.7"
+    "pg": "^8.11.3"
   }
 }
