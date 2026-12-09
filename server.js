@@ -9,6 +9,7 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'CHAVE_SECRETA_SERVIDOR_BRASIL_TECNICO_2026';
+const EMAIL_ADMIN_OFICIAL = 'jpfmsm4@gmail.com';
 
 app.use(cors());
 app.use(express.json());
@@ -103,11 +104,13 @@ function autenticar(req, res, next) {
 }
 
 function apenasAdmin(req, res, next) {
-  if (!req.user || !req.user.is_admin) {
-    return res.status(403).json({ erro: 'Acesso restrito ao administrador.' });
+  if (!req.user || !req.user.is_admin || req.user.email !== EMAIL_ADMIN_OFICIAL) {
+    return res.status(403).json({ erro: 'Acesso restrito ao administrador oficial.' });
   }
   next();
 }
+
+// ================= ROTAS PÚBLICAS E LOJISTA =================
 
 app.post('/api/cadastro', (req, res) => {
   const { nome, whatsapp, email, senha } = req.body;
@@ -115,42 +118,46 @@ app.post('/api/cadastro', (req, res) => {
 
   const senhaHash = bcrypt.hashSync(senha, 10);
   const emailLimpo = email.trim().toLowerCase();
+  const isAdmin = (emailLimpo === EMAIL_ADMIN_OFICIAL) ? 1 : 0;
+  const saldoInicial = isAdmin ? 500.00 : 0.00;
 
-  db.get("SELECT COUNT(*) as total FROM usuarios", (err, row) => {
-    const isAdmin = (row && row.total === 0) ? 1 : 0;
-    const saldoInicial = isAdmin ? 500.00 : 0.00;
+  db.run(
+    "INSERT INTO usuarios (nome, whatsapp, email, senha_hash, saldo, is_admin) VALUES (?, ?, ?, ?, ?, ?)",
+    [nome.trim(), whatsapp || '', emailLimpo, senhaHash, saldoInicial, isAdmin],
+    function (err) {
+      if (err) return res.status(400).json({ erro: 'Este e-mail já está cadastrado.' });
 
-    db.run(
-      "INSERT INTO usuarios (nome, whatsapp, email, senha_hash, saldo, is_admin) VALUES (?, ?, ?, ?, ?, ?)",
-      [nome.trim(), whatsapp || '', emailLimpo, senhaHash, saldoInicial, isAdmin],
-      function (err) {
-        if (err) return res.status(400).json({ erro: 'Este e-mail já está cadastrado.' });
-
-        const token = jwt.sign({ id: this.lastID, email: emailLimpo, is_admin: isAdmin }, JWT_SECRET, { expiresIn: '7d' });
-        res.json({
-          mensagem: 'Conta criada com sucesso!',
-          token,
-          usuario: { id: this.lastID, nome: nome.trim(), email: emailLimpo, saldo: saldoInicial, is_admin: isAdmin }
-        });
-      }
-    );
-  });
+      const token = jwt.sign({ id: this.lastID, email: emailLimpo, is_admin: isAdmin }, JWT_SECRET, { expiresIn: '7d' });
+      res.json({
+        mensagem: 'Conta criada com sucesso!',
+        token,
+        usuario: { id: this.lastID, nome: nome.trim(), email: emailLimpo, saldo: saldoInicial, is_admin: isAdmin }
+      });
+    }
+  );
 });
 
 app.post('/api/login', (req, res) => {
   const { email, senha } = req.body;
   if (!email || !senha) return res.status(400).json({ erro: 'Informe e-mail e senha.' });
 
-  db.get("SELECT * FROM usuarios WHERE email = ?", [email.trim().toLowerCase()], (err, user) => {
+  const emailLimpo = email.trim().toLowerCase();
+
+  db.get("SELECT * FROM usuarios WHERE email = ?", [emailLimpo], (err, user) => {
     if (err || !user) return res.status(400).json({ erro: 'E-mail ou senha incorretos.' });
 
     const senhaValida = bcrypt.compareSync(senha, user.senha_hash);
     if (!senhaValida) return res.status(400).json({ erro: 'E-mail ou senha incorretos.' });
 
-    const token = jwt.sign({ id: user.id, email: user.email, is_admin: user.is_admin }, JWT_SECRET, { expiresIn: '7d' });
+    const isAdmin = (user.email === EMAIL_ADMIN_OFICIAL) ? 1 : 0;
+    if (user.is_admin !== isAdmin) {
+      db.run("UPDATE usuarios SET is_admin = ? WHERE id = ?", [isAdmin, user.id]);
+    }
+
+    const token = jwt.sign({ id: user.id, email: user.email, is_admin: isAdmin }, JWT_SECRET, { expiresIn: '7d' });
     res.json({
       token,
-      usuario: { id: user.id, nome: user.nome, email: user.email, saldo: user.saldo, is_admin: user.is_admin }
+      usuario: { id: user.id, nome: user.nome, email: user.email, saldo: user.saldo, is_admin: isAdmin }
     });
   });
 });
@@ -158,7 +165,27 @@ app.post('/api/login', (req, res) => {
 app.get('/api/perfil', autenticar, (req, res) => {
   db.get("SELECT id, nome, whatsapp, email, saldo, is_admin FROM usuarios WHERE id = ?", [req.user.id], (err, user) => {
     if (!user) return res.status(404).json({ erro: 'Usuário não encontrado.' });
+    user.is_admin = (user.email === EMAIL_ADMIN_OFICIAL) ? 1 : 0;
     res.json(user);
+  });
+});
+
+app.post('/api/alterar-senha', autenticar, (req, res) => {
+  const { senha_atual, nova_senha } = req.body;
+  if (!senha_atual || !nova_senha) return res.status(400).json({ erro: 'Informe a senha atual e a nova senha.' });
+  if (nova_senha.length < 4) return res.status(400).json({ erro: 'A nova senha deve ter pelo menos 4 caracteres.' });
+
+  db.get("SELECT * FROM usuarios WHERE id = ?", [req.user.id], (err, user) => {
+    if (!user) return res.status(404).json({ erro: 'Usuário não encontrado.' });
+
+    const senhaValida = bcrypt.compareSync(senha_atual, user.senha_hash);
+    if (!senhaValida) return res.status(400).json({ erro: 'A senha atual está incorreta.' });
+
+    const novoHash = bcrypt.hashSync(nova_senha, 10);
+    db.run("UPDATE usuarios SET senha_hash = ? WHERE id = ?", [novoHash, user.id], function (err) {
+      if (err) return res.status(500).json({ erro: 'Erro ao atualizar a senha.' });
+      res.json({ mensagem: 'Senha alterada com sucesso!' });
+    });
   });
 });
 
@@ -278,6 +305,8 @@ app.post('/api/pix/confirmar', (req, res) => {
     });
   });
 });
+
+// ================= ROTAS DO PAINEL ADMINISTRATIVO =================
 
 app.get('/api/admin/pedidos', autenticar, apenasAdmin, (req, res) => {
   const sql = `
