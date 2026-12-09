@@ -86,14 +86,6 @@ db.serialize(() => {
       stmtProd.run("Remoção Mi Cloud Brasil (Limpo)", "imei", "Desbloqueio definitivo via servidor para aparelhos Xiaomi nacionais.", 85.00, null, "IMEI (15 dígitos) ou Código Lock");
       stmtProd.run("FRP Samsung via Servidor (IMEI/SN)", "imei", "Remoção de conta Google Samsung de qualquer binário via serial.", 40.00, null, "IMEI ou Número de Série (SN)");
       stmtProd.finalize();
-
-      const stmtEstoque = db.prepare("INSERT INTO estoque_contas (produto_id, login_ferramenta, senha_ferramenta) VALUES (?, ?, ?)");
-      stmtEstoque.run(1, "sbt_unlock01@servidor.com", "SBT#Unlock2026");
-      stmtEstoque.run(1, "sbt_unlock02@servidor.com", "SBT#Pro9988");
-      stmtEstoque.run(2, "sbt_chimera01@servidor.com", "SBT#Chimera77");
-      stmtEstoque.run(3, "sbt_tsm01@servidor.com", "SBT#Tsm2026");
-      stmtEstoque.run(4, "sbt_eft01@servidor.com", "SBT#Eft8844");
-      stmtEstoque.finalize();
     }
   });
 });
@@ -108,6 +100,13 @@ function autenticar(req, res, next) {
     req.user = user;
     next();
   });
+}
+
+function apenasAdmin(req, res, next) {
+  if (!req.user || !req.user.is_admin) {
+    return res.status(403).json({ erro: 'Acesso restrito ao administrador.' });
+  }
+  next();
 }
 
 app.post('/api/cadastro', (req, res) => {
@@ -186,30 +185,45 @@ app.post('/api/comprar', autenticar, (req, res) => {
 
       if (produto.categoria === 'aluguel') {
         db.get("SELECT * FROM estoque_contas WHERE produto_id = ? AND status = 'disponivel' LIMIT 1", [produto.id], (err, conta) => {
-          if (!conta) {
-            return res.status(400).json({ erro: 'Todas as licenças desta ferramenta estão alugadas no momento.' });
-          }
-
           const novoSaldo = usuario.saldo - produto.preco;
-          const dadosEntrega = `Login: ${conta.login_ferramenta} | Senha: ${conta.senha_ferramenta}`;
-          const fimAcesso = new Date(Date.now() + produto.duracao_horas * 3600 * 1000).toISOString();
+          const fimAcesso = new Date(Date.now() + (produto.duracao_horas || 6) * 3600 * 1000).toISOString();
 
           db.run("UPDATE usuarios SET saldo = ? WHERE id = ?", [novoSaldo, usuario.id]);
-          db.run("UPDATE estoque_contas SET status = 'em_uso' WHERE id = ?", [conta.id]);
 
-          db.run(
-            `INSERT INTO pedidos (usuario_id, produto_id, conta_estoque_id, categoria, nome_servico, dados_entrega, valor, fim_acesso, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ativo')`,
-            [usuario.id, produto.id, conta.id, produto.categoria, produto.nome, dadosEntrega, produto.preco, fimAcesso],
-            function (err) {
-              res.json({
-                mensagem: 'Aluguel liberado automaticamente!',
-                novo_saldo: novoSaldo,
-                dados_entrega: dadosEntrega,
-                fim_acesso: fimAcesso
-              });
-            }
-          );
+          if (conta) {
+            const dadosEntrega = `Login: ${conta.login_ferramenta} | Senha: ${conta.senha_ferramenta}`;
+            db.run("UPDATE estoque_contas SET status = 'em_uso' WHERE id = ?", [conta.id]);
+
+            db.run(
+              `INSERT INTO pedidos (usuario_id, produto_id, conta_estoque_id, categoria, nome_servico, dados_entrega, valor, fim_acesso, status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ativo')`,
+              [usuario.id, produto.id, conta.id, produto.categoria, produto.nome, dadosEntrega, produto.preco, fimAcesso],
+              function (err) {
+                res.json({
+                  mensagem: 'Aluguel liberado!',
+                  novo_saldo: novoSaldo,
+                  dados_entrega: dadosEntrega,
+                  fim_acesso: fimAcesso
+                });
+              }
+            );
+          } else {
+            const obsCliente = dado_cliente && dado_cliente.trim() ? ` (${dado_cliente.trim()})` : '';
+            const dadosEntrega = `Aguardando envio de Login/Senha pelo Administrador${obsCliente}`;
+
+            db.run(
+              `INSERT INTO pedidos (usuario_id, produto_id, categoria, nome_servico, dados_entrega, valor, fim_acesso, status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, 'processando')`,
+              [usuario.id, produto.id, produto.categoria, produto.nome, dadosEntrega, produto.preco, fimAcesso],
+              function (err) {
+                res.json({
+                  mensagem: 'Pedido de aluguel enviado! O administrador vai liberar seu login e senha em instantes.',
+                  novo_saldo: novoSaldo,
+                  dados_entrega: dadosEntrega
+                });
+              }
+            );
+          }
         });
       } else {
         const novoSaldo = usuario.saldo - produto.preco;
@@ -265,24 +279,110 @@ app.post('/api/pix/confirmar', (req, res) => {
   });
 });
 
-app.get('/api/admin/estoque', autenticar, (req, res) => {
-  if (!req.user.is_admin) return res.status(403).json({ erro: 'Acesso restrito ao administrador.' });
-  db.all(`SELECT e.*, p.nome as produto_nome FROM estoque_contas e JOIN produtos p ON e.produto_id = p.id`, [], (err, rows) => {
+app.get('/api/admin/pedidos', autenticar, apenasAdmin, (req, res) => {
+  const sql = `
+    SELECT p.*, u.nome as lojista_nome, u.email as lojista_email, u.whatsapp as lojista_whatsapp
+    FROM pedidos p
+    JOIN usuarios u ON p.usuario_id = u.id
+    ORDER BY p.id DESC
+  `;
+  db.all(sql, [], (err, rows) => {
+    if (err) return res.status(500).json({ erro: err.message });
     res.json(rows || []);
   });
 });
 
-app.post('/api/admin/estoque', autenticar, (req, res) => {
-  if (!req.user.is_admin) return res.status(403).json({ erro: 'Acesso restrito ao administrador.' });
+app.post('/api/admin/pedidos/:id/concluir', autenticar, apenasAdmin, (req, res) => {
+  const { resposta } = req.body;
+  const pedidoId = req.params.id;
+  if (!resposta || !resposta.trim()) return res.status(400).json({ erro: 'Digite o login/senha ou código de liberação.' });
+
+  db.get("SELECT * FROM pedidos WHERE id = ?", [pedidoId], (err, pedido) => {
+    if (!pedido) return res.status(404).json({ erro: 'Pedido não encontrado.' });
+
+    const novaEntrega = pedido.categoria === 'aluguel'
+      ? `Acesso Liberado: ${resposta.trim()}`
+      : `${pedido.dados_entrega} | Resposta ADM: ${resposta.trim()}`;
+
+    const novoStatus = pedido.categoria === 'aluguel' ? 'ativo' : 'concluido';
+
+    db.run(
+      "UPDATE pedidos SET status = ?, dados_entrega = ? WHERE id = ?",
+      [novoStatus, novaEntrega, pedidoId],
+      function (err) {
+        if (err) return res.status(500).json({ erro: err.message });
+        res.json({ mensagem: `OS #${pedidoId} liberada e enviada ao painel do lojista!` });
+      }
+    );
+  });
+});
+
+app.post('/api/admin/pedidos/:id/estornar', autenticar, apenasAdmin, (req, res) => {
+  const pedidoId = req.params.id;
+
+  db.get("SELECT * FROM pedidos WHERE id = ?", [pedidoId], (err, pedido) => {
+    if (!pedido) return res.status(404).json({ erro: 'Pedido não encontrado.' });
+    if (pedido.status === 'estornado') return res.status(400).json({ erro: 'Este pedido já foi estornado.' });
+
+    const novaEntrega = `${pedido.dados_entrega} | [ESTORNADO PELO ADM - Saldo devolvido]`;
+    db.run("UPDATE pedidos SET status = 'estornado', dados_entrega = ? WHERE id = ?", [novaEntrega, pedidoId]);
+    db.run("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", [pedido.valor, pedido.usuario_id]);
+
+    if (pedido.conta_estoque_id) {
+      db.run("UPDATE estoque_contas SET status = 'disponivel' WHERE id = ?", [pedido.conta_estoque_id]);
+    }
+
+    res.json({ mensagem: `OS #${pedidoId} estornada! R$ ${pedido.valor.toFixed(2)} devolvidos ao lojista.` });
+  });
+});
+
+app.get('/api/admin/estoque', autenticar, apenasAdmin, (req, res) => {
+  db.all(`SELECT e.*, p.nome as produto_nome FROM estoque_contas e JOIN produtos p ON e.produto_id = p.id ORDER BY e.id DESC`, [], (err, rows) => {
+    res.json(rows || []);
+  });
+});
+
+app.post('/api/admin/estoque', autenticar, apenasAdmin, (req, res) => {
   const { produto_id, login_ferramenta, senha_ferramenta } = req.body;
+  if (!produto_id || !login_ferramenta || !senha_ferramenta) {
+    return res.status(400).json({ erro: 'Preencha ferramenta, login e senha.' });
+  }
   db.run(
     "INSERT INTO estoque_contas (produto_id, login_ferramenta, senha_ferramenta) VALUES (?, ?, ?)",
-    [produto_id, login_ferramenta, senha_ferramenta],
+    [produto_id, login_ferramenta.trim(), senha_ferramenta.trim()],
     function (err) {
       if (err) return res.status(500).json({ erro: err.message });
-      res.json({ mensagem: 'Conta adicionada ao estoque com sucesso!' });
+      res.json({ mensagem: 'Conta adicionada ao Cofre Próprio com sucesso!' });
     }
   );
+});
+
+app.delete('/api/admin/estoque/:id', autenticar, apenasAdmin, (req, res) => {
+  db.run("DELETE FROM estoque_contas WHERE id = ?", [req.params.id], function (err) {
+    if (err) return res.status(500).json({ erro: err.message });
+    res.json({ mensagem: 'Conta removida do cofre.' });
+  });
+});
+
+app.get('/api/admin/usuarios', autenticar, apenasAdmin, (req, res) => {
+  db.all("SELECT id, nome, whatsapp, email, saldo, is_admin, criado_em FROM usuarios ORDER BY id DESC", [], (err, rows) => {
+    if (err) return res.status(500).json({ erro: err.message });
+    res.json(rows || []);
+  });
+});
+
+app.post('/api/admin/usuarios/:id/creditar', autenticar, apenasAdmin, (req, res) => {
+  const valor = parseFloat(req.body.valor);
+  if (!valor || valor === 0) return res.status(400).json({ erro: 'Informe um valor válido.' });
+
+  db.run("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", [valor, req.params.id], function (err) {
+    if (err) return res.status(500).json({ erro: err.message });
+    res.json({ mensagem: `Saldo ajustado em R$ ${valor.toFixed(2)} com sucesso!` });
+  });
+});
+
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
 app.get('*', (req, res) => {
