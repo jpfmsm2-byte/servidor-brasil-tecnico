@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="brasil">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Servidor Brasil Técnico Oficial — Soluções GSM</title>
+  <style>
+    :root {
+      --bg-body: #001c54;
+      --bg-card: #002776;
+      --bg-card-hover: #003399;
+      --text-main: #ffffff;
+      --text-muted: #dbeafe;
+      --green-br: #009c3b;
+      --green-br-bright: #00b846;
+      --yellow-br: #ffdf00;
+      --blue-br: #002776;
+      --border: rgba(255, 223, 0, 0.35);
+      --header-bg: rgba(0, 28, 84, 0.96);
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #070b12;
+      --bg-card: #111827;
+      --bg-card-hover: #1a2436;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --green-br: #009c3b;
+      --green-br-bright: #00b846;
+      --yellow-br: #ffdf00;
+      --blue-br: #002776;
+      --border: #1f2937;
+      --header-bg: rgba(7, 11, 18, 0.94);
+    }
+
+    [data-theme="light"] {
+      --bg-body: #f0fdf4;
+      --bg-card: #ffffff;
+      --bg-card-hover: #fefce8;
+      --text-main: #002776;
+      --text-muted: #1e3a8a;
+      --green-br: #009c3b;
+      --green-br-bright: #007d2f;
+      --yellow-br: #eab308;
+      --blue-br: #002776;
+      --border: #009c3b;
+      --header-bg: rgba(255, 255, 255, 0.96);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background-color: var(--bg-body);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(0, 156, 59, 0.32), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(255, 223, 0, 0.22), transparent 45%);
+      color: var(--text-main);
+      transition: all 0.25s ease;
+      line-height: 1.5;
+    }
+
+    .brazil-flag-strip {
+      height: 6px;
+      width: 100%;
+      background: linear-gradient(90deg, #009c3b 0%, #009c3b 33.3%, #ffdf00 33.3%, #ffdf00 66.6%, #002776 66.6%, #002776 100%);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--yellow-br);
+      padding: 0.9rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+    }
+
+    .logo .verde { background: var(--green-br); color: #ffffff; padding: 0.1rem 0.45rem; border-radius: 6px; }
+    .logo .amarelo { color: var(--yellow-br); }
+
+    nav { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+    .nav-tab {
+      background: transparent;
+      border: 1.5px solid transparent;
+      color: var(--text-main);
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-tab:hover { border-color: var(--yellow-br); color: var(--yellow-br); }
+    .nav-tab.active { background: var(--green-br); border-color: var(--yellow-br); color: #ffffff; }
+
+    .header-actions { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+
+    .theme-switcher {
+      display: flex;
+      background: var(--bg-card);
+      border: 1px solid var(--yellow-br);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+
+    .theme-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 0.3rem 0.55rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .theme-btn.active { background: var(--green-br); color: #ffffff; }
+
+    .wallet-badge {
+      background: var(--yellow-br);
+      color: #002776;
+      border: 2px solid var(--green-br);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .user-badge {
+      background: var(--bg-card);
+      border: 1.5px solid var(--yellow-br);
+      color: var(--text-main);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-logout {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-green {
+      background: var(--green-br);
+      color: #ffffff;
+      border: 1.5px solid var(--yellow-br);
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-green:hover { background: var(--green-br-bright); transform: translateY(-2px); }
+
+    .btn-yellow {
+      background: var(--yellow-br);
+      color: #002776;
+      border: 2px solid var(--green-br);
+      padding: 0.65rem 1.3rem;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-yellow:hover { background: #ffe838; transform: translateY(-2px); }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem 5% 2rem; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .hero { padding: 2.5rem 5% 2rem; text-align: center; max-width: 1100px; margin: 0 auto; }
+    .hero-tag {
+      display: inline-block;
+      background: var(--green-br);
+      border: 1.5px solid var(--yellow-br);
+      color: #ffffff;
+      padding: 0.35rem 1.1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 { font-size: 2.4rem; font-weight: 900; margin-bottom: 0.8rem; }
+    .hero h1 span { color: var(--yellow-br); text-decoration: underline; text-decoration-color: var(--green-br); text-underline-offset: 6px; }
+    .hero p { color: var(--text-muted); font-size: 1.05rem; max-width: 720px; margin: 0 auto 1.5rem; }
+
+    .section-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      border-left: 6px solid var(--green-br);
+      border-bottom: 2px solid rgba(255, 223, 0, 0.3);
+      padding: 0.3rem 0 0.45rem 0.85rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--green-br);
+      border-radius: 12px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card:hover { border-color: var(--yellow-br); }
+    .badge-status {
+      display: inline-block;
+      background: var(--green-br);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.22rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.7rem;
+      width: fit-content;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid rgba(255, 223, 0, 0.25);
+    }
+
+    .price { font-size: 1.3rem; font-weight: 900; color: var(--yellow-br); }
+    [data-theme="light"] .price { color: #002776; }
+
+    .form-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--yellow-br);
+      background: rgba(0, 0, 0, 0.3);
+      color: #ffffff;
+      font-size: 0.95rem;
+      margin-bottom: 0.85rem;
+    }
+
+    [data-theme="light"] .form-input { background: #f8fafc; color: #002776; }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+    }
+
+    .history-table th, .history-table td {
+      padding: 0.9rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 223, 0, 0.2);
+      font-size: 0.9rem;
+    }
+
+    .history-table th { background: var(--green-br); color: #ffffff; font-weight: 800; }
+
+    footer {
+      border-top: 3px solid var(--green-br);
+      background: rgba(0, 20, 60, 0.85);
+      padding: 2rem 5%;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 3rem;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 12, 36, 0.88);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+
+    .modal-box {
+      background: var(--blue-br);
+      border: 3px solid var(--yellow-br);
+      border-top: 8px solid var(--green-br);
+      padding: 2rem;
+      border-radius: 14px;
+      max-width: 450px;
+      width: 100%;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .modal-box h3 { margin-bottom: 0.75rem; color: var(--yellow-br); font-size: 1.35rem; }
+    .modal-box p { color: #ffffff; margin-bottom: 1.25rem; white-space: pre-line; font-size: 0.95rem; }
+    .auth-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .auth-tab-btn { flex: 1; padding: 0.6rem; border-radius: 8px; border: 1.5px solid var(--yellow-br); background: transparent; color: #ffffff; font-weight: 800; cursor: pointer; }
+    .auth-tab-btn.active { background: var(--green-br); }
+  </style>
+</head>
+<body>
+
+  <div class="brazil-flag-strip"></div>
+
+  <header>
+    <div class="logo" onclick="mudarAba('inicio')">🇧🇷 SERVIDOR <span class="verde">BRASIL</span> <span class="amarelo">TÉCNICO</span> OFICIAL</div>
+    
+    <nav>
+      <button class="nav-tab active" data-tab="inicio" onclick="mudarAba('inicio')">🏠 Início</button>
+      <button class="nav-tab" data-tab="alugueis" onclick="mudarAba('alugueis')">🛠️ Aluguéis</button>
+      <button class="nav-tab" data-tab="licencas" onclick="mudarAba('licencas')">🔑 Licenças & Créditos</button>
+      <button class="nav-tab" data-tab="imei" onclick="mudarAba('imei')">📱 IMEI & E-mail</button>
+      <button class="nav-tab" data-tab="pedidos" onclick="mudarAba('pedidos')">📋 Meus Pedidos</button>
+      <button class="nav-tab" id="nav-admin" style="display:none;" data-tab="admin" onclick="mudarAba('admin')">⚙️ Painel Admin</button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="theme-switcher">
+        <button class="theme-btn active" onclick="setTheme('brasil', this)">🇧🇷 Brasil</button>
+        <button class="theme-btn" onclick="setTheme('dark', this)">🌙 Preto</button>
+        <button class="theme-btn" onclick="setTheme('light', this)">☀ Claro</button>
+      </div>
+
+      <div id="area-deslogado">
+        <button class="btn-yellow" onclick="abrirModalLogin('login')">👤 Entrar / Cadastrar</button>
+      </div>
+
+      <div id="area-logado" style="display: none; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+        <div class="wallet-badge" onclick="abrirModalPix()">
+          💰 R$ <span id="saldo-usuario">0,00</span> (+ PIX)
+        </div>
+        <div class="user-badge">
+          👤 <span id="nome-usuario-topo">Técnico</span>
+          <button class="btn-logout" onclick="fazerLogout()">Sair</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="tab-inicio" class="tab-section active">
+      <section class="hero">
+        <div class="hero-tag">🇧🇷 VERDE, AMARELO E AZUL • SERVIDOR PRÓPRIO 24/7</div>
+        <h1>A potência nacional para a sua <span>assistência técnica</span></h1>
+        <p>Aluguel instantâneo de ferramentas GSM, licenças oficiais, créditos digitais e serviços de IMEI direto no nosso servidor independente.</p>
+        <button class="btn-yellow" onclick="mudarAba('alugueis')">Explorar Catálogo Completo →</button>
+      </section>
+      <div class="section-title"><h2>🔥 Destaques do Servidor</h2></div>
+      <div id="grid-destaques" class="grid-4"></div>
+    </div>
+
+    <div id="tab-alugueis" class="tab-section">
+      <div class="section-title"><h2>🛠️ Aluguel de Ferramentas (Entrega Automática)</h2></div>
+      <div id="grid-alugueis" class="grid-4"></div>
+    </div>
+
+    <div id="tab-licencas" class="tab-section">
+      <div class="section-title"><h2>🔑 Licenças Oficiais e Créditos</h2></div>
+      <div id="grid-licencas" class="grid-4"></div>
+    </div>
+
+    <div id="tab-imei" class="tab-section">
+      <div class="section-title"><h2>📱 Serviços de IMEI & E-mail</h2></div>
+      <div id="grid-imei" class="grid-4"></div>
+    </div>
+
+    <div id="tab-pedidos" class="tab-section">
+      <div class="section-title"><h2>📋 Histórico de Pedidos e Acessos Ativos</h2></div>
+      <div style="overflow-x: auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>Categoria</th>
+              <th>Serviço</th>
+              <th>Dados / Login Liberado</th>
+              <th>Valor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-pedidos-corpo"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-admin" class="tab-section">
+      <div class="section-title"><h2>⚙️ Painel Administrativo — Adicionar Contas ao Cofre</h2></div>
+      <div class="card" style="max-width: 500px; margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem;">Cadastrar Nova Conta de Ferramenta para Aluguel</h3>
+        <select id="admin-produto-id" class="form-input">
+          <option value="1">Unlock Tool — 6 Horas</option>
+          <option value="2">Chimera Tool Pro — 12 Horas</option>
+          <option value="3">TSM Pro Tool — 24 Horas</option>
+          <option value="4">EFT Pro Dongle — 12 Horas</option>
+        </select>
+        <input type="text" id="admin-login-ferramenta" class="form-input" placeholder="Login / E-mail da Ferramenta">
+        <input type="text" id="admin-senha-ferramenta" class="form-input" placeholder="Senha da Ferramenta">
+        <button class="btn-yellow" onclick="adicionarEstoqueAdmin()">Salvar no Estoque Próprio ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>🇧🇷 Servidor Brasil Técnico Oficial</strong> © 2026 — Todos os direitos reservados.</p>
+  </footer>
+
+  <div class="modal-overlay" id="modal-auth">
+    <div class="modal-box">
+      <h3>🇧🇷 Acesso ao Servidor</h3>
+      <div class="auth-tabs">
+        <button id="tab-btn-login" class="auth-tab-btn active" onclick="alternarFormAuth('login')">Entrar</button>
+        <button id="tab-btn-cadastro" class="auth-tab-btn" onclick="alternarFormAuth('cadastro')">Criar Conta</button>
+      </div>
+
+      <form id="form-login" onsubmit="executarLogin(event)">
+        <input type="email" id="login-email" class="form-input" placeholder="Seu e-mail" required>
+        <input type="password" id="login-senha" class="form-input" placeholder="Sua senha" required>
+        <button type="submit" class="btn-yellow" style="width:100%;">Entrar no Painel →</button>
+      </form>
+
+      <form id="form-cadastro" style="display:none;" onsubmit="executarCadastro(event)">
+        <input type="text" id="cad-nome" class="form-input" placeholder="Nome ou Assistência Técnica" required>
+        <input type="tel" id="cad-whatsapp" class="form-input" placeholder="WhatsApp com DDD" required>
+        <input type="email" id="cad-email" class="form-input" placeholder="Seu e-mail" required>
+        <input type="password" id="cad-senha" class="form-input" placeholder="Crie uma senha" required>
+        <button type="submit" class="btn-green" style="width:100%;">Finalizar Cadastro ✓</button>
+      </form>
+      <button onclick="document.getElementById('modal-auth').style.display='none'" style="background:none;border:none;color:#dbeafe;margin-top:1rem;cursor:pointer;">Fechar</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-pix">
+    <div class="modal-box">
+      <h3>💠 Adicionar Saldo via PIX</h3>
+      <p>Digite o valor que deseja recarregar na sua carteira:</p>
+      <input type="number" id="pix-valor" class="form-input" value="50" min="5" step="5">
+      <button class="btn-green" style="width:100%; margin-bottom:0.8rem;" onclick="gerarCobrancaPix()">Gerar Código PIX Copia e Cola</button>
+      <div id="pix-resultado" style="display:none; text-align:left; background:rgba(0,0,0,0.3); padding:1rem; border-radius:8px; margin-bottom:1rem;">
+        <small style="color:#ffdf00; font-weight:bold;">PIX Copia e Cola gerado:</small>
+        <textarea id="pix-codigo-texto" class="form-input" rows="3" readonly style="margin-top:0.4rem; font-size:0.8rem;"></textarea>
+        <button class="btn-yellow" style="width:100%;" onclick="simularConfirmacaoBancoPix()">✅ Simular Confirmação do Banco</button>
+      </div>
+      <button onclick="document.getElementById('modal-pix').style.display='none'" style="background:none;border:none;color:#dbeafe;cursor:pointer;">Fechar</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box">
+      <h3 id="modal-titulo">Aviso</h3>
+      <p id="modal-texto"></p>
+      <button class="btn-yellow" onclick="document.getElementById('modal').style.display='none'">Fechar</button>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('sbt_token');
+    let usuario = null;
+    let ultimoTxidPix = null;
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await carregarProdutos();
+      if (token) await carregarPerfil();
+    });
+
+    function setTheme(theme, btn) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function mudarAba(aba) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + aba).classList.add('active');
+      document.querySelector(`.nav-tab[data-tab="${aba}"]`).classList.add('active');
+      if (aba === 'pedidos' && token) carregarPedidos();
+    }
+
+    function abrirModalLogin(modo) {
+      alternarFormAuth(modo);
+      document.getElementById('modal-auth').style.display = 'flex';
+    }
+
+    function alternarFormAuth(modo) {
+      document.getElementById('form-login').style.display = modo === 'login' ? 'block' : 'none';
+      document.getElementById('form-cadastro').style.display = modo === 'cadastro' ? 'block' : 'none';
+      document.getElementById('tab-btn-login').classList.toggle('active', modo === 'login');
+      document.getElementById('tab-btn-cadastro').classList.toggle('active', modo === 'cadastro');
+    }
+
+    async function executarCadastro(e) {
+      e.preventDefault();
+      const res = await fetch('/api/cadastro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nome: document.getElementById('cad-nome').value,
+          whatsapp: document.getElementById('cad-whatsapp').value,
+          email: document.getElementById('cad-email').value,
+          senha: document.getElementById('cad-senha').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return mostrarModal('⚠️ Atenção', data.erro);
+
+      token = data.token;
+      localStorage.setItem('sbt_token', token);
+      document.getElementById('modal-auth').style.display = 'none';
+      await carregarPerfil();
+      mostrarModal('🎉 Conta Criada!', data.usuario.is_admin ? 'Você é o 1º usuário e recebeu acesso Administrador + R$ 500,00!' : 'Cadastro realizado com sucesso!');
+    }
+
+    async function executarLogin(e) {
+      e.preventDefault();
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('login-email').value,
+          senha: document.getElementById('login-senha').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return mostrarModal('❌ Erro', data.erro);
+
+      token = data.token;
+      localStorage.setItem('sbt_token', token);
+      document.getElementById('modal-auth').style.display = 'none';
+      await carregarPerfil();
+    }
+
+    async function carregarPerfil() {
+      const res = await fetch('/api/perfil', { headers: { 'Authorization': 'Bearer ' + token } });
+      if (!res.ok) return fazerLogout();
+      usuario = await res.json();
+
+      document.getElementById('area-deslogado').style.display = 'none';
+      document.getElementById('area-logado').style.display = 'flex';
+      document.getElementById('nome-usuario-topo').innerText = usuario.nome.split(' ')[0];
+      document.getElementById('saldo-usuario').innerText = usuario.saldo.toFixed(2).replace('.', ',');
+      if (usuario.is_admin) document.getElementById('nav-admin').style.display = 'inline-block';
+    }
+
+    function fazerLogout() {
+      token = null;
+      usuario = null;
+      localStorage.removeItem('sbt_token');
+      document.getElementById('area-deslogado').style.display = 'block';
+      document.getElementById('area-logado').style.display = 'none';
+      document.getElementById('nav-admin').style.display = 'none';
+      mudarAba('inicio');
+    }
+
+    async function carregarProdutos() {
+      const res = await fetch('/api/produtos');
+      const produtos = await res.json();
+
+      const renderCard = (p) => `
+        <div class="card">
+          <div>
+            <span class="badge-status">${p.categoria.toUpperCase()}</span>
+            <h3>${p.nome}</h3>
+            <p>${p.descricao}</p>
+            ${p.requer_campo ? `<input type="text" id="campo-prod-${p.id}" class="form-input" placeholder="${p.requer_campo}">` : ''}
+          </div>
+          <div class="price-row">
+            <span class="price">R$ ${p.preco.toFixed(2).replace('.', ',')}</span>
+            <button class="btn-green" onclick="comprarProduto(${p.id}, ${!!p.requer_campo})">Solicitar</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('grid-destaques').innerHTML = produtos.slice(0, 4).map(renderCard).join('');
+      document.getElementById('grid-alugueis').innerHTML = produtos.filter(p => p.categoria === 'aluguel').map(renderCard).join('');
+      document.getElementById('grid-licencas').innerHTML = produtos.filter(p => p.categoria === 'licenca').map(renderCard).join('');
+      document.getElementById('grid-imei').innerHTML = produtos.filter(p => p.categoria === 'imei').map(renderCard).join('');
+    }
+
+    async function comprarProduto(produtoId, temCampo) {
+      if (!token) return abrirModalLogin('login');
+      const dadoCliente = temCampo ? document.getElementById('campo-prod-' + produtoId).value : null;
+
+      const res = await fetch('/api/comprar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ produto_id: produtoId, dado_cliente: dadoCliente })
+      });
+      const data = await res.json();
+      if (!res.ok) return mostrarModal('⚠️ Atenção', data.erro);
+
+      await carregarPerfil();
+      mostrarModal('✅ Pedido Realizado!', `${data.mensagem}
+
+${data.dados_entrega}`);
+    }
+
+    async function carregarPedidos() {
+      const res = await fetch('/api/meus-pedidos', { headers: { 'Authorization': 'Bearer ' + token } });
+      const pedidos = await res.json();
+      const tbody = document.getElementById('tabela-pedidos-corpo');
+      tbody.innerHTML = pedidos.map(p => `
+        <tr>
+          <td>#${p.id}</td>
+          <td>${p.categoria.toUpperCase()}</td>
+          <td><strong>${p.nome_servico}</strong></td>
+          <td>${p.dados_entrega}</td>
+          <td>R$ ${p.valor.toFixed(2).replace('.', ',')}</td>
+          <td><span class="badge-status">${p.status.toUpperCase()}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function abrirModalPix() {
+      if (!token) return abrirModalLogin('login');
+      document.getElementById('pix-resultado').style.display = 'none';
+      document.getElementById('modal-pix').style.display = 'flex';
+    }
+
+    async function gerarCobrancaPix() {
+      const valor = document.getElementById('pix-valor').value;
+      const res = await fetch('/api/pix/gerar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ valor })
+      });
+      const data = await res.json();
+      if (!res.ok) return mostrarModal('⚠️ Erro', data.erro);
+
+      ultimoTxidPix = data.txid;
+      document.getElementById('pix-codigo-texto').value = data.copia_e_cola;
+      document.getElementById('pix-resultado').style.display = 'block';
+    }
+
+    async function simularConfirmacaoBancoPix() {
+      const res = await fetch('/api/pix/confirmar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ txid: ultimoTxidPix })
+      });
+      const data = await res.json();
+      document.getElementById('modal-pix').style.display = 'none';
+      await carregarPerfil();
+      mostrarModal('💠 Saldo Creditado!', data.mensagem);
+    }
+
+    async function adicionarEstoqueAdmin() {
+      const res = await fetch('/api/admin/estoque', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({
+          produto_id: document.getElementById('admin-produto-id').value,
+          login_ferramenta: document.getElementById('admin-login-ferramenta').value,
+          senha_ferramenta: document.getElementById('admin-senha-ferramenta').value
+        })
+      });
+      const data = await res.json();
+      mostrarModal('✅ Estoque Atualizado', data.mensagem || data.erro);
+    }
+
+    function mostrarModal(titulo, texto) {
+      document.getElementById('modal-titulo').innerText = titulo;
+      document.getElementById('modal-texto').innerText = texto;
+      document.getElementById('modal').style.display = 'flex';
+    }
+  </script>
+</body>
+</html>
