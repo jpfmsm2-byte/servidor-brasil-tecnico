@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="brasil">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Servidor Brasil Técnico Oficial — Soluções GSM</title>
+  <style>
+    :root {
+      --bg-body: #041126;
+      --bg-card: #081c3a;
+      --bg-card-hover: #0e2850;
+      --text-main: #ffffff;
+      --text-muted: #93c5fd;
+      --verde: #009c3b;
+      --verde-hover: #00b846;
+      --amarelo: #ffdf00;
+      --azul: #002776;
+      --border: #16376b;
+      --header-bg: rgba(4, 17, 38, 0.96);
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #090d16;
+      --bg-card: #111827;
+      --bg-card-hover: #1a2333;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --verde: #00d26a;
+      --verde-hover: #00b359;
+      --amarelo: #facc15;
+      --azul: #1d4ed8;
+      --border: #1f2937;
+      --header-bg: rgba(9, 13, 22, 0.96);
+    }
+
+    [data-theme="light"] {
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --verde: #008a34;
+      --verde-hover: #00702a;
+      --amarelo: #ca8a04;
+      --azul: #002776;
+      --border: #cbd5e1;
+      --header-bg: rgba(255, 255, 255, 0.96);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg-body); color: var(--text-main); transition: 0.25s; line-height: 1.5; }
+
+    .brasil-strip {
+      height: 5px;
+      background: linear-gradient(90deg, #009c3b 0%, #009c3b 35%, #ffdf00 35%, #ffdf00 70%, #002776 70%, #002776 100%);
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--header-bg); backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--border);
+      padding: 0.85rem 4%;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;
+    }
+
+    .logo {
+      font-size: 1.2rem; font-weight: 900; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;
+    }
+    .logo .v { color: var(--verde); }
+    .logo .a { color: var(--amarelo); }
+
+    nav { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: 1px solid transparent; color: var(--text-main);
+      padding: 0.45rem 0.75rem; border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: 0.2s;
+    }
+    .nav-btn:hover { background: var(--bg-card); color: var(--amarelo); }
+    .nav-btn.active { background: var(--verde); color: #ffffff; border-color: var(--amarelo); }
+
+    .header-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+    .theme-switcher {
+      display: flex; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 0.2rem;
+    }
+    .theme-btn {
+      background: transparent; border: none; color: var(--text-main); padding: 0.28rem 0.55rem;
+      border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    }
+    .theme-btn.active { background: var(--amarelo); color: #002776; font-weight: 800; }
+
+    .wallet-badge {
+      background: var(--azul); border: 1.5px solid var(--amarelo); color: #ffffff;
+      padding: 0.42rem 0.85rem; border-radius: 8px; font-weight: 800; font-size: 0.86rem; cursor: pointer;
+    }
+    .wallet-badge span { color: var(--amarelo); }
+
+    .btn-verde {
+      background: var(--verde); color: #ffffff; border: 1px solid rgba(255,255,255,0.2);
+      padding: 0.5rem 1rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.88rem; transition: 0.2s;
+    }
+    .btn-verde:hover { background: var(--verde-hover); transform: translateY(-1px); }
+
+    .btn-amarelo {
+      background: var(--amarelo); color: #002776; border: none;
+      padding: 0.5rem 1rem; border-radius: 8px; font-weight: 800; cursor: pointer; font-size: 0.88rem;
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 2rem 4%; }
+
+    .hero {
+      text-align: center; padding: 3rem 4% 2rem;
+      background: radial-gradient(circle at top, rgba(0, 156, 59, 0.22), transparent 65%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-tag {
+      display: inline-block; background: rgba(255, 223, 0, 0.14); color: var(--amarelo);
+      border: 1px solid var(--amarelo); padding: 0.3rem 0.9rem; border-radius: 20px;
+      font-size: 0.82rem; font-weight: 800; margin-bottom: 0.9rem;
+    }
+    .hero h1 { font-size: 2.35rem; font-weight: 900; margin-bottom: 0.75rem; }
+    .hero p { color: var(--text-muted); max-width: 720px; margin: 0 auto 1.5rem; font-size: 1.05rem; }
+
+    .catalog-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+      margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+    }
+    .search-box { display: flex; gap: 0.5rem; flex: 1; min-width: 260px; max-width: 450px; }
+    .search-box input {
+      width: 100%; padding: 0.6rem 0.9rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-size: 0.92rem;
+    }
+    .filter-pills { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .pill {
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0.4rem 0.85rem; border-radius: 20px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .pill.active { background: var(--amarelo); color: #002776; border-color: var(--amarelo); }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 1.2rem; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--verde);
+      border-radius: 12px; padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card:hover { transform: translateY(-3px); background: var(--bg-card-hover); border-color: var(--amarelo); }
+    .card-badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem;
+      border-radius: 5px; background: rgba(0, 156, 59, 0.2); color: #4ade80; margin-bottom: 0.65rem; width: fit-content;
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 0.4rem; }
+    .card p { color: var(--text-muted); font-size: 0.86rem; margin-bottom: 1rem; }
+    .price-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 0.85rem; border-top: 1px solid var(--border);
+    }
+    .price { font-size: 1.22rem; font-weight: 900; color: var(--amarelo); }
+
+    .service-group {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      margin-bottom: 1.5rem; overflow: hidden;
+    }
+    .group-title {
+      background: var(--azul); color: var(--amarelo); padding: 0.85rem 1.25rem;
+      font-weight: 800; font-size: 1rem; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .service-row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+      padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+    }
+    .service-row:last-child { border-bottom: none; }
+    .service-info { flex: 1; min-width: 240px; }
+    .service-info h4 { font-size: 0.98rem; margin-bottom: 0.25rem; }
+    .service-info small { color: var(--text-muted); font-size: 0.82rem; display: block; }
+    .service-tags { display: flex; gap: 0.6rem; margin-top: 0.35rem; font-size: 0.76rem; font-weight: 700; }
+    .tag-time { color: #38bdf8; }
+    .tag-instant { color: #4ade80; }
+    .service-action { display: flex; align-items: center; gap: 1rem; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    th { background: var(--azul); color: var(--amarelo); }
+
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      justify-content: center; align-items: center; z-index: 9999; padding: 1rem;
+    }
+    .modal-box {
+      background: var(--bg-card); border: 2px solid var(--amarelo); border-radius: 14px;
+      padding: 1.75rem; max-width: 480px; width: 100%;
+    }
+    .modal-box h3 { color: var(--amarelo); margin-bottom: 0.6rem; }
+    .form-group { margin-bottom: 0.95rem; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-body); color: var(--text-main); font-size: 0.92rem;
+    }
+
+    footer {
+      border-top: 2px solid var(--border); padding: 2rem 4%; text-align: center;
+      color: var(--text-muted); font-size: 0.88rem; margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="brasil-strip"></div>
+
+  <header>
+    <div class="logo" data-aba="inicio">
+      🇧🇷 SERVIDOR <span class="v">BRASIL</span> <span class="a">TÉCNICO</span> OFICIAL
+    </div>
+
+    <nav>
+      <button type="button" class="nav-btn active" id="btn-inicio" data-aba="inicio">🏠 Início</button>
+      <button type="button" class="nav-btn" id="btn-alugueis" data-aba="alugueis">🛠️ Aluguéis</button>
+      <button type="button" class="nav-btn" id="btn-creditos" data-aba="creditos">🔑 Licenças / Créditos</button>
+      <button type="button" class="nav-btn" id="btn-imei" data-aba="imei">📱 IMEI / Serviços</button>
+      <button type="button" class="nav-btn" id="btn-arquivos" data-aba="arquivos">📂 Arquivos</button>
+      <button type="button" class="nav-btn" id="btn-conta" data-aba="conta">👤 Minha Conta</button>
+      <button type="button" class="nav-btn" id="btn-admin" style="display:none; border-color:var(--amarelo);" data-aba="admin">⚙️ Admin</button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="theme-switcher">
+        <button type="button" class="theme-btn active" data-tema="brasil">🇧🇷 Brasil</button>
+        <button type="button" class="theme-btn" data-tema="dark">🌙 Preto</button>
+        <button type="button" class="theme-btn" data-tema="light">☀ Claro</button>
+      </div>
+
+      <div class="wallet-badge" id="btn-abrir-pix">
+        💰 Saldo: <span id="saldo-topo">R$ 0,00</span> (+ PIX)
+      </div>
+
+      <button type="button" class="btn-verde" id="btn-auth">Entrar / Cadastrar</button>
+    </div>
+  </header>
+
+  <section id="tab-inicio" class="tab-section active">
+    <div class="hero">
+      <div class="hero-tag">⚡ SERVIDOR GSM PRÓPRIO 100% BRASILEIRO • ENTREGA AUTOMÁTICA 24/7</div>
+      <h1>Mais possibilidades para a sua assistência técnica</h1>
+      <p>Aluguel imediato de boxes digitais, ativação de licenças oficiais, créditos de servidor, remoção de contas via IMEI e downloads verificados.</p>
+      <div style="display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn-amarelo" data-aba="alugueis">🛠️ Ver Aluguel de Ferramentas</button>
+        <button type="button" class="btn-verde" data-aba="imei">📱 Ver Serviços IMEI / E-mail</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="grid-4" style="margin-bottom:2.5rem;">
+        <div class="card" style="cursor:pointer;" data-aba="alugueis">
+          <div>
+            <span class="card-badge">ATIVAÇÃO IMEDIATA</span>
+            <h3>🛠️ Aluguel de Ferramentas</h3>
+            <p>Unlock Tool, Chimera Pro, TSM Pro, Pandora, EFT Pro e Octopus por horas.</p>
+          </div>
+          <strong style="color:var(--amarelo);">Acessar catálogo →</strong>
+        </div>
+
+        <div class="card" style="cursor:pointer;" data-aba="creditos">
+          <div>
+            <span class="card-badge">OFICIAL & DIRETO</span>
+            <h3>🔑 Licenças / Créditos</h3>
+            <p>Ativações anuais, renovações e recargas de créditos Chimera, SamKey e Magma.</p>
+          </div>
+          <strong style="color:var(--amarelo);">Ver licenças e créditos →</strong>
+        </div>
+
+        <div class="card" style="cursor:pointer;" data-aba="imei">
+          <div>
+            <span class="card-badge">SERVIDOR REMOTO</span>
+            <h3>📱 IMEI / Serviços</h3>
+            <p>Mi Cloud Brasil/Global, FRP Samsung, iCloud Clean, MDM e consultas completas.</p>
+          </div>
+          <strong style="color:var(--amarelo);">Ver tabela IMEI →</strong>
+        </div>
+
+        <div class="card" style="cursor:pointer;" data-aba="arquivos">
+          <div>
+            <span class="card-badge">SUPORTE TÉCNICO</span>
+            <h3>📂 Arquivos & Drivers</h3>
+            <p>USB Redirector, drivers Qualcomm/MTK/Samsung, firmwares e tutoriais em vídeo.</p>
+          </div>
+          <strong style="color:var(--amarelo);">Baixar arquivos →</strong>
+        </div>
+      </div>
+
+      <h2 style="margin-bottom:1.2rem; color:var(--amarelo);">🔥 Mais Alugados Hoje no Servidor</h2>
+      <div class="grid-4" id="destaques-home"></div>
+    </div>
+  </section>
+
+  <section id="tab-alugueis" class="tab-section">
+    <div class="container">
+      <div class="catalog-header">
+        <div>
+          <h2 style="color:var(--amarelo);">🛠️ Catálogo Completo de Aluguel de Ferramentas</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Login e senha liberados automaticamente na tela assim que confirmar o pedido.</p>
+        </div>
+        <div class="search-box">
+          <input type="text" id="busca-aluguel" placeholder="Buscar ferramenta (ex: Unlock, Chimera, Pandora)...">
+        </div>
+      </div>
+
+      <div class="filter-pills" id="filtros-aluguel">
+        <button type="button" class="pill active" data-duracao="todos">Todas</button>
+        <button type="button" class="pill" data-duracao="6h">6 Horas</button>
+        <button type="button" class="pill" data-duracao="12h">12 Horas</button>
+        <button type="button" class="pill" data-duracao="24h">24 Horas</button>
+        <button type="button" class="pill" data-duracao="48h">48 Horas</button>
+      </div>
+
+      <div class="grid-4" id="lista-alugueis"></div>
+    </div>
+  </section>
+
+  <section id="tab-creditos" class="tab-section">
+    <div class="container">
+      <div class="catalog-header">
+        <div>
+          <h2 style="color:var(--amarelo);">🔑 Licenças Oficiais & Créditos de Servidor</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Informe o usuário ou e-mail da sua conta na ferramenta para receber a ativação ou os créditos.</p>
+        </div>
+        <div class="search-box">
+          <input type="text" id="busca-creditos" placeholder="Buscar licença ou crédito (ex: SamKey, Chimera, Borneo)...">
+        </div>
+      </div>
+
+      <div id="lista-creditos"></div>
+    </div>
+  </section>
+
+  <section id="tab-imei" class="tab-section">
+    <div class="container">
+      <div class="catalog-header">
+        <div>
+          <h2 style="color:var(--amarelo);">📱 Serviços Remotos por IMEI, Serial (SN) e E-mail</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Selecione o serviço desejado, preencha o IMEI/SN ou e-mail vinculado e acompanhe em Minha Conta.</p>
+        </div>
+        <div class="search-box">
+          <input type="text" id="busca-imei" placeholder="Buscar serviço (ex: Mi Cloud, FRP, iCloud, KG)...">
+        </div>
+      </div>
+
+      <div class="filter-pills" id="filtros-imei">
+        <button type="button" class="pill active" data-marca="todos">Todos os Serviços</button>
+        <button type="button" class="pill" data-marca="xiaomi">Xiaomi / Mi Cloud</button>
+        <button type="button" class="pill" data-marca="samsung">Samsung FRP / KG</button>
+        <button type="button" class="pill" data-marca="apple">Apple / iCloud</button>
+        <button type="button" class="pill" data-marca="operadora">Operadoras & Checks</button>
+      </div>
+
+      <div id="lista-imei"></div>
+    </div>
+  </section>
+
+  <section id="tab-arquivos" class="tab-section">
+    <div class="container">
+      <div class="catalog-header">
+        <div>
+          <h2 style="color:var(--amarelo);">📂 Central de Arquivos, Drivers e Programas</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Ferramentas essenciais e drivers testados pela equipe do Servidor Brasil Técnico Oficial.</p>
+        </div>
+        <div class="search-box">
+          <input type="text" id="busca-arquivos" placeholder="Buscar arquivo ou driver...">
+        </div>
+      </div>
+
+      <div id="lista-arquivos"></div>
+    </div>
+  </section>
+
+  <section id="tab-conta" class="tab-section">
+    <div class="container">
+      <div class="catalog-header">
+        <div>
+          <h2 style="color:var(--amarelo);">👤 Painel do Técnico — Histórico de Pedidos e Aluguéis</h2>
+          <p id="info-usuario-logado" style="color:var(--text-muted); font-size:0.9rem;">Faça login para visualizar seus aluguéis ativos e respostas de IMEI.</p>
+        </div>
+        <div style="display:flex; gap:0.6rem;">
+          <button type="button" class="btn-amarelo" id="btn-pix-conta">+ Adicionar Créditos PIX</button>
+          <button type="button" class="btn-verde" style="background:#dc2626;" id="btn-logout">Sair da Conta</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Pedido #</th>
+              <th>Serviço / Ferramenta</th>
+              <th>Categoria</th>
+              <th>Dados Entregues / IMEI</th>
+              <th>Status</th>
+              <th>Data</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-pedidos">
+            <tr><td colspan="6" style="text-align:center;">Nenhum pedido registrado ainda.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-admin" class="tab-section">
+    <div class="container">
+      <h2 style="color:var(--amarelo); margin-bottom:1rem;">⚙️ Painel Administrativo — Adicionar Contas ao Cofre Próprio</h2>
+      <div class="card" style="max-width:540px;">
+        <div class="form-group">
+          <label>Ferramenta do Catálogo</label>
+          <select id="admin-produto-id"></select>
+        </div>
+        <div class="form-group">
+          <label>Login / E-mail da Conta da Ferramenta</label>
+          <input type="text" id="admin-login-tool" placeholder="ex: conta01@servidorbrasil.com">
+        </div>
+        <div class="form-group">
+          <label>Senha da Conta da Ferramenta</label>
+          <input type="text" id="admin-senha-tool" placeholder="ex: Brasil@2026">
+        </div>
+        <button type="button" class="btn-amarelo" id="btn-salvar-admin">Salvar Conta no Cofre Próprio</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="modal-pedido">
+    <div class="modal-box">
+      <h3 id="mp-titulo">Solicitar Serviço</h3>
+      <p id="mp-desc" style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1rem;"></p>
+      <div id="mp-campos"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; padding-top:1rem; border-top:1px solid var(--border);">
+        <strong style="color:var(--amarelo); font-size:1.15rem;" id="mp-preco">R$ 0,00</strong>
+        <div style="display:flex; gap:0.6rem;">
+          <button type="button" class="btn-verde" style="background:#475569;" data-fechar="modal-pedido">Cancelar</button>
+          <button type="button" class="btn-amarelo" id="mp-confirmar">Confirmar Pedido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-auth">
+    <div class="modal-box">
+      <div style="display:flex; gap:0.5rem; margin-bottom:1.2rem;">
+        <button type="button" class="btn-amarelo" style="flex:1;" id="tab-btn-login">Entrar</button>
+        <button type="button" class="btn-verde" style="flex:1;" id="tab-btn-cadastro">Criar Conta</button>
+      </div>
+
+      <div id="form-login">
+        <div class="form-group"><label>E-mail</label><input type="email" id="login-email" placeholder="seu@email.com"></div>
+        <div class="form-group"><label>Senha</label><input type="password" id="login-senha" placeholder="••••••••"></div>
+        <button type="button" class="btn-amarelo" style="width:100%;" id="btn-executar-login">Acessar Servidor</button>
+      </div>
+
+      <div id="form-cadastro" style="display:none;">
+        <div class="form-group"><label>Nome / Assistência Técnica</label><input type="text" id="cad-nome" placeholder="Ex: João Cell Assistência"></div>
+        <div class="form-group"><label>WhatsApp</label><input type="text" id="cad-whats" placeholder="(85) 99999-9999"></div>
+        <div class="form-group"><label>E-mail</label><input type="email" id="cad-email" placeholder="seu@email.com"></div>
+        <div class="form-group"><label>Senha</label><input type="password" id="cad-senha" placeholder="Crie uma senha"></div>
+        <button type="button" class="btn-verde" style="width:100%;" id="btn-executar-cadastro">Finalizar Cadastro</button>
+      </div>
+
+      <button type="button" class="nav-btn" style="width:100%; margin-top:0.8rem;" data-fechar="modal-auth">Fechar</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-pix">
+    <div class="modal-box">
+      <h3>💠 Adicionar Créditos via PIX</h3>
+      <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1rem;">Escolha o valor para recarregar sua carteira no Servidor Brasil Técnico Oficial.</p>
+      <div class="form-group">
+        <label>Valor da Recarga (R$)</label>
+        <input type="number" id="valor-pix" value="50" min="5">
+      </div>
+      <div style="display:flex; gap:0.6rem; justify-content:flex-end;">
+        <button type="button" class="btn-verde" style="background:#475569;" data-fechar="modal-pix">Cancelar</button>
+        <button type="button" class="btn-amarelo" id="btn-confirmar-pix">Gerar & Confirmar PIX</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>🇧🇷 Servidor Brasil Técnico Oficial</strong> © 2026 — Plataforma Independente de Serviços GSM</p>
+    <p style="margin-top:0.35rem;">Pagamentos via PIX Automático • Suporte Técnico Especializado</p>
+  </footer>
+
+  <script>
+    const CATALOGO_ALUGUEIS = [
+      { id: 1, nome: 'Unlock Tool — 6 Horas', duracao: '6h', preco: 15.00, desc: 'FRP, Mi Cloud, Flash e Bootloader para Xiaomi, Samsung, Motorola e Apple.' },
+      { id: 2, nome: 'Unlock Tool — 24 Horas', duracao: '24h', preco: 28.00, desc: 'Acesso completo por 1 dia inteiro com troca livre de PC.' },
+      { id: 3, nome: 'Chimera Tool Pro — 12 Horas', duracao: '12h', preco: 26.00, desc: 'Reparo avançado Samsung, Xiaomi, Huawei, Motorola e LG.' },
+      { id: 4, nome: 'Chimera Tool Pro — 48 Horas', duracao: '48h', preco: 48.00, desc: 'Plano estendido de 2 dias para bancadas com alto fluxo.' },
+      { id: 5, nome: 'TSM Pro Tool — 24 Horas', duracao: '24h', preco: 18.00, desc: 'Soluções rápidas Qualcomm, MediaTek e Spreadtrum.' },
+      { id: 6, nome: 'Pandora Box Digital — 24 Horas', duracao: '24h', preco: 32.00, desc: 'Especialista em processadores MediaTek, Motorola e Xiaomi.' },
+      { id: 7, nome: 'EFT Pro Dongle — 12 Horas', duracao: '12h', preco: 19.00, desc: 'Remoção de FRP, flash e utilitários completos para Android.' },
+      { id: 8, nome: 'TFM Tool Pro — 24 Horas', duracao: '24h', preco: 20.00, desc: 'Operações rápidas em dispositivos MediaTek e Qualcomm.' },
+      { id: 9, nome: 'Octoplus Samsung/FRP — 12 Horas', duracao: '12h', preco: 22.00, desc: 'Desbloqueio e manutenção oficial para linha Samsung Galaxy.' },
+      { id: 10, nome: 'Griffin-Unlocker — 24 Horas', duracao: '24h', preco: 24.00, desc: 'Suporte completo iOS Ramdisk, MDM, Xiaomi e Samsung.' },
+      { id: 11, nome: 'AMT (Android Multi Tool) — 12 Horas', duracao: '12h', preco: 16.00, desc: 'Ferramenta leve e rápida para Vivo, Realme, Xiaomi e Tecno.' },
+      { id: 12, nome: 'Hydra Digital Tool — 24 Horas', duracao: '24h', preco: 22.00, desc: 'Módulos Qualcomm, MTK, Spreadtrum e Main ativados.' }
+    ];
+
+    const CATALOGO_CREDITOS = [
+      {
+        grupo: '🔑 Ativações de Licenças Digitais (Anual / Mensal)',
+        itens: [
+          { id: 101, nome: 'Unlock Tool — Licença Oficial 3 Meses', prazo: '1 a 15 min', preco: 115.00, campo: 'Usuário / E-mail cadastrado na Unlock Tool' },
+          { id: 102, nome: 'Unlock Tool — Licença Oficial 12 Meses (1 Ano)', prazo: '1 a 15 min', preco: 285.00, campo: 'Usuário / E-mail cadastrado na Unlock Tool' },
+          { id: 103, nome: 'Chimera Tool Pro — Ativação Anual (12 Meses)', prazo: '5 a 30 min', preco: 690.00, campo: 'Nome de usuário (Username) Chimera' },
+          { id: 104, nome: 'Borneo Schematics — 12 Meses (1 PC)', prazo: 'Instantâneo', preco: 240.00, campo: 'E-mail para ativação da licença Borneo' },
+          { id: 105, nome: 'TSM Pro Tool — Ativação 12 Meses', prazo: '1 a 15 min', preco: 185.00, campo: 'E-mail cadastrado na TSM Pro' }
+        ]
+      },
+      {
+        grupo: '🪙 Créditos de Servidor para Ferramentas',
+        itens: [
+          { id: 106, nome: 'Chimera Tool — Pacote 100 Créditos', prazo: '1 a 10 min', preco: 78.00, campo: 'Username Chimera Tool' },
+          { id: 107, nome: 'Chimera Tool — Pacote 500 Créditos', prazo: '1 a 10 min', preco: 365.00, campo: 'Username Chimera Tool' },
+          { id: 108, nome: 'SamKey Code Reader — 10 Créditos', prazo: '1 a 15 min', preco: 95.00, campo: 'Usuário SamKey' },
+          { id: 109, nome: 'SamKey TMO / SPR — 15 Créditos', prazo: '1 a 15 min', preco: 120.00, campo: 'Usuário SamKey TMO' },
+          { id: 110, nome: 'AMT (Android Multi Tool) — 10 Créditos', prazo: 'Instantâneo', preco: 62.00, campo: 'E-mail cadastrado na AMT' },
+          { id: 111, nome: 'Griffin-Unlocker — 20 Créditos', prazo: '1 a 15 min', preco: 115.00, campo: 'Username Griffin' }
+        ]
+      }
+    ];
+
+    const CATALOGO_IMEI = [
+      {
+        grupo: '🟠 Xiaomi — Remoção de Conta Mi Cloud (Definitivo)',
+        marca: 'xiaomi',
+        itens: [
+          { id: 201, nome: 'Mi Cloud Clean — Brasil (🇧🇷 Apenas aparelhos nacionais)', prazo: '1 a 12 horas', preco: 85.00, campo: 'Código de Bloqueio (Lock Code) ou IMEI' },
+          { id: 202, nome: 'Mi Cloud Clean — América Latina / Global', prazo: '1 a 24 horas', preco: 110.00, campo: 'Código de Bloqueio (Lock Code) exibido na tela' },
+          { id: 203, nome: 'Xiaomi FRP Remoto via Servidor (Qualquer Modelo)', prazo: '5 a 20 min', preco: 35.00, campo: 'IMEI ou Serial Number (SN)' },
+          { id: 204, nome: 'Consulta Status Mi Cloud (Clean / Lost + País)', prazo: 'Instantâneo', preco: 6.00, campo: 'IMEI (15 dígitos) ou Lock Code' }
+        ]
+      },
+      {
+        grupo: '🔵 Samsung — Remoção FRP, Conta Google e Serviços Remotos',
+        marca: 'samsung',
+        itens: [
+          { id: 205, nome: 'Samsung FRP Remoção via IMEI / SN (Todos os Binários)', prazo: '1 a 15 min', preco: 42.00, campo: 'IMEI ou Número de Série (SN) do Samsung' },
+          { id: 206, nome: 'Samsung MDM / Knox Guard (KG) Remoção Remota', prazo: '1 a 6 horas', preco: 130.00, campo: 'IMEI + Modelo exato (ex: SM-A546E)' },
+          { id: 207, nome: 'Consulta Samsung Completa (Operadora, País, Garantia)', prazo: 'Instantâneo', preco: 5.00, campo: 'IMEI (15 dígitos)' }
+        ]
+      },
+      {
+        grupo: '⚪ Apple — iCloud, FMI e Consultas GSX',
+        marca: 'apple',
+        itens: [
+          { id: 208, nome: 'Remoção iCloud Clean — iPhone / iPad (Modo Limpo)', prazo: '1 a 5 dias úteis', preco: 390.00, campo: 'IMEI + Serial Number (SN) + E-mail Apple ID' },
+          { id: 209, nome: 'Consulta Apple GSX Completa (FMI, Sold By, Blacklist)', prazo: '1 a 5 min', preco: 9.00, campo: 'IMEI ou Serial Number (SN)' },
+          { id: 210, nome: 'Consulta FMI (Find My iPhone ON/OFF + Clean/Lost)', prazo: 'Instantâneo', preco: 4.50, campo: 'IMEI ou Serial Number (SN)' }
+        ]
+      },
+      {
+        grupo: '🟢 Operadoras, Motorola & Verificações Gerais',
+        marca: 'operadora',
+        itens: [
+          { id: 211, nome: 'Consulta Nacional Anatel / Impedimento de Operadora', prazo: 'Instantâneo', preco: 4.00, campo: 'IMEI (15 dígitos)' },
+          { id: 212, nome: 'Desbloqueio de Operadora Claro / Vivo / Tim (Clean)', prazo: '1 a 48 horas', preco: 65.00, campo: 'IMEI + Operadora de origem' },
+          { id: 213, nome: 'Motorola FRP / Desbloqueio Bootloader Key', prazo: '5 a 30 min', preco: 38.00, campo: 'IMEI ou Dados Getvar' }
+        ]
+      }
+    ];
+
+    const CATALOGO_ARQUIVOS = [
+      {
+        grupo: '🔌 Programas de Conexão Remota & Compartilhamento USB',
+        itens: [
+          { nome: 'USB Redirector Technician Edition v1.9.7 (Original)', tamanho: '14 MB', tipo: 'Grátis para Clientes', link: 'https://www.incentivespro.com/downloads.html' },
+          { nome: 'FlexiHub / USB Network Gate — Versão Bancada', tamanho: '22 MB', tipo: 'Grátis para Clientes', link: '#' },
+          { nome: 'AnyDesk + RustDesk Portátil (Acesso Remoto Técnico)', tamanho: '18 MB', tipo: 'Grátis', link: '#' }
+        ]
+      },
+      {
+        grupo: '⚙️ Pacote de Drivers USB Oficiais (Windows 10 / 11)',
+        itens: [
+          { nome: 'Drivers Qualcomm HS-USB QDLoader 9008 (64-bit)', tamanho: '12 MB', tipo: 'Verificado', link: '#' },
+          { nome: 'Drivers MediaTek MTK Preloader + LibUSB Filter', tamanho: '28 MB', tipo: 'Verificado', link: '#' },
+          { nome: 'Samsung USB Driver Oficial v1.7.61 (Última Versão)', tamanho: '36 MB', tipo: 'Oficial', link: '#' },
+          { nome: 'Apple Mobile Device Support + iTunes Drivers Limpos', tamanho: '45 MB', tipo: 'Oficial', link: '#' }
+        ]
+      },
+      {
+        grupo: '📘 Tutoriais & Manuais do Servidor Brasil Técnico',
+        itens: [
+          { nome: 'Guia Passo a Passo: Como Alugar e Logar na Unlock Tool sem Erros', tamanho: 'PDF • 2 MB', tipo: 'Tutorial', link: '#' },
+          { nome: 'Tabela de Códigos e Procedimentos Mi Cloud Brasil', tamanho: 'PDF • 3 MB', tipo: 'Tutorial', link: '#' }
+        ]
+      }
+    ];
+
+    let filtroDuracaoAtual = 'todos';
+    let filtroMarcaImeiAtual = 'todos';
+    let usuario = null;
+    let pedidosLocais = [];
+
+    try {
+      usuario = JSON.parse(localStorage.getItem('sbt_user') || 'null');
+      pedidosLocais = JSON.parse(localStorage.getItem('sbt_pedidos') || '[]');
+    } catch (e) {}
+
+    function mudarAba(nome) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const sec = document.getElementById('tab-' + nome);
+      if (sec) sec.classList.add('active');
+      const btn = document.getElementById('btn-' + nome);
+      if (btn) btn.classList.add('active');
+      if (nome === 'conta') carregarPedidos();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderizarDestaques() {
+      document.getElementById('destaques-home').innerHTML = CATALOGO_ALUGUEIS.slice(0, 4).map(item => `
+        <div class="card">
+          <div>
+            <span class="card-badge">● DISPONÍVEL NO SERVIDOR</span>
+            <h3>${item.nome}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <div class="price-row">
+            <span class="price">R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
+            <button type="button" class="btn-verde btn-alugar-item" data-id="${item.id}">Alugar Agora</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderizarAlugueis() {
+      const busca = (document.getElementById('busca-aluguel')?.value || '').toLowerCase();
+      const filtrados = CATALOGO_ALUGUEIS.filter(i => {
+        const matchDur = filtroDuracaoAtual === 'todos' || i.duracao === filtroDuracaoAtual;
+        const matchTxt = i.nome.toLowerCase().includes(busca) || i.desc.toLowerCase().includes(busca);
+        return matchDur && matchTxt;
+      });
+
+      document.getElementById('lista-alugueis').innerHTML = filtrados.map(item => `
+        <div class="card">
+          <div>
+            <span class="card-badge">● ESTOQUE PRÓPRIO • ${item.duracao.toUpperCase()}</span>
+            <h3>${item.nome}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <div class="price-row">
+            <span class="price">R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
+            <button type="button" class="btn-verde btn-alugar-item" data-id="${item.id}">Alugar</button>
+          </div>
+        </div>
+      `).join('') || '<p>Nenhuma ferramenta encontrada.</p>';
+    }
+
+    function renderizarCreditos() {
+      const busca = (document.getElementById('busca-creditos')?.value || '').toLowerCase();
+      document.getElementById('lista-creditos').innerHTML = CATALOGO_CREDITOS.map(grp => {
+        const itens = grp.itens.filter(i => i.nome.toLowerCase().includes(busca));
+        if (!itens.length) return '';
+        return `
+          <div class="service-group">
+            <div class="group-title"><span>${grp.grupo}</span><span>${itens.length} opções</span></div>
+            ${itens.map(it => `
+              <div class="service-row">
+                <div class="service-info">
+                  <h4>${it.nome}</h4>
+                  <small>Requer: ${it.campo}</small>
+                  <div class="service-tags"><span class="tag-time">⏱ Prazo: ${it.prazo}</span><span class="tag-instant">✔ Servidor Oficial</span></div>
+                </div>
+                <div class="service-action">
+                  <span class="price">R$ ${it.preco.toFixed(2).replace('.', ',')}</span>
+                  <button type="button" class="btn-verde btn-form-item" data-nome="${it.nome}" data-preco="${it.preco}" data-campo="${it.campo}" data-cat="Licença / Crédito">Solicitar</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderizarImei() {
+      const busca = (document.getElementById('busca-imei')?.value || '').toLowerCase();
+      document.getElementById('lista-imei').innerHTML = CATALOGO_IMEI.map(grp => {
+        if (filtroMarcaImeiAtual !== 'todos' && grp.marca !== filtroMarcaImeiAtual) return '';
+        const itens = grp.itens.filter(i => i.nome.toLowerCase().includes(busca));
+        if (!itens.length) return '';
+        return `
+          <div class="service-group">
+            <div class="group-title"><span>${grp.grupo}</span><span>${itens.length} serviços</span></div>
+            ${itens.map(it => `
+              <div class="service-row">
+                <div class="service-info">
+                  <h4>${it.nome}</h4>
+                  <small>Dado obrigatório: ${it.campo}</small>
+                  <div class="service-tags"><span class="tag-time">⏱ Tempo médio: ${it.prazo}</span><span class="tag-instant">✔ Processo Remoto</span></div>
+                </div>
+                <div class="service-action">
+                  <span class="price">R$ ${it.preco.toFixed(2).replace('.', ',')}</span>
+                  <button type="button" class="btn-amarelo btn-form-item" data-nome="${it.nome}" data-preco="${it.preco}" data-campo="${it.campo}" data-cat="IMEI / Serviço">Enviar Pedido</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderizarArquivos() {
+      const busca = (document.getElementById('busca-arquivos')?.value || '').toLowerCase();
+      document.getElementById('lista-arquivos').innerHTML = CATALOGO_ARQUIVOS.map(grp => {
+        const itens = grp.itens.filter(i => i.nome.toLowerCase().includes(busca));
+        if (!itens.length) return '';
+        return `
+          <div class="service-group">
+            <div class="group-title"><span>${grp.grupo}</span></div>
+            ${itens.map(it => `
+              <div class="service-row">
+                <div class="service-info">
+                  <h4>${it.nome}</h4>
+                  <small>Tamanho: ${it.tamanho} • ${it.tipo}</small>
+                </div>
+                <div class="service-action">
+                  <button type="button" class="btn-verde btn-baixar-arq" data-nome="${it.nome}" data-link="${it.link}">⬇ Baixar Agora</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exigirLogin() {
+      if (!usuario) {
+        document.getElementById('modal-auth').style.display = 'flex';
+        return false;
+      }
+      return true;
+    }
+
+    function abrirPedidoAluguel(id) {
+      if (!exigirLogin()) return;
+      const item = CATALOGO_ALUGUEIS.find(x => x.id === Number(id));
+      document.getElementById('mp-titulo').innerText = '🛠️ Alugar: ' + item.nome;
+      document.getElementById('mp-desc').innerText = item.desc;
+      document.getElementById('mp-campos').innerHTML = '<p style="font-size:0.85rem; color:#4ade80;">✔ O login e a senha desta ferramenta aparecerão imediatamente após confirmar.</p>';
+      document.getElementById('mp-preco').innerText = 'R$ ' + item.preco.toFixed(2).replace('.', ',');
+      document.getElementById('mp-confirmar').onclick = () => processarCompra(item.nome, item.preco, 'Aluguel', 'Acesso imediato liberado');
+      document.getElementById('modal-pedido').style.display = 'flex';
+    }
+
+    function abrirPedidoFormulario(nome, preco, campoLabel, categoria) {
+      if (!exigirLogin()) return;
+      document.getElementById('mp-titulo').innerText = nome;
+      document.getElementById('mp-desc').innerText = 'Preencha corretamente os dados abaixo para processamento no servidor.';
+      document.getElementById('mp-campos').innerHTML = `
+        <div class="form-group">
+          <label>${campoLabel} *</label>
+          <input type="text" id="input-dado-servico" placeholder="Digite aqui...">
+        </div>
+        <div class="form-group">
+          <label>E-mail ou WhatsApp para retorno (Opcional)</label>
+          <input type="text" id="input-contato-servico" value="${usuario.email || ''}">
+        </div>
+      `;
+      document.getElementById('mp-preco').innerText = 'R$ ' + Number(preco).toFixed(2).replace('.', ',');
+      document.getElementById('mp-confirmar').onclick = () => {
+        const dado = document.getElementById('input-dado-servico').value.trim();
+        if (!dado) return alert('Por favor, preencha o campo obrigatório!');
+        processarCompra(nome, Number(preco), categoria, dado);
+      };
+      document.getElementById('modal-pedido').style.display = 'flex';
+    }
+
+    function processarCompra(nome, preco, categoria, dadoInformado) {
+      if ((usuario.saldo_creditos || 0) < preco) {
+        document.getElementById('modal-pedido').style.display = 'none';
+        alert('⚠️ Saldo insuficiente! Adicione créditos via PIX no topo da tela.');
+        document.getElementById('modal-pix').style.display = 'flex';
+        return;
+      }
+
+      let entregaTexto = dadoInformado;
+      if (categoria === 'Aluguel') {
+        entregaTexto = 'Login: sbt_pro' + Math.floor(10 + Math.random() * 89) + '@servidorbrasil.com | Senha: SBT#' + Math.floor(1000 + Math.random() * 9000);
+      }
+
+      usuario.saldo_creditos = Number((usuario.saldo_creditos - preco).toFixed(2));
+      localStorage.setItem('sbt_user', JSON.stringify(usuario));
+
+      const novoPedido = {
+        id: Math.floor(10000 + Math.random() * 89999),
+        servico: nome,
+        categoria: categoria,
+        dados: entregaTexto,
+        status: categoria === 'Aluguel' ? 'Ativo' : 'Em Processamento',
+        data: new Date().toLocaleString('pt-BR')
+      };
+      pedidosLocais.unshift(novoPedido);
+      localStorage.setItem('sbt_pedidos', JSON.stringify(pedidosLocais));
+
+      atualizarInterfaceUsuario();
+      document.getElementById('modal-pedido').style.display = 'none';
+      alert('✅ Pedido #' + novoPedido.id + ' confirmado!\n\n' + entregaTexto);
+      mudarAba('conta');
+    }
+
+    function atualizarInterfaceUsuario() {
+      const btnAuth = document.getElementById('btn-auth');
+      const saldoTopo = document.getElementById('saldo-topo');
+      const btnAdmin = document.getElementById('btn-admin');
+
+      if (usuario) {
+        btnAuth.innerText = '👤 ' + usuario.nome;
+        saldoTopo.innerText = 'R$ ' + Number(usuario.saldo_creditos || 0).toFixed(2).replace('.', ',');
+        document.getElementById('info-usuario-logado').innerText = `Técnico: ${usuario.nome} (${usuario.email}) • Saldo disponível: R$ ${Number(usuario.saldo_creditos || 0).toFixed(2).replace('.', ',')}`;
+        if (usuario.tipo_conta === 'admin') btnAdmin.style.display = 'inline-block';
+      } else {
+        btnAuth.innerText = 'Entrar / Cadastrar';
+        saldoTopo.innerText = 'R$ 0,00';
+        btnAdmin.style.display = 'none';
+      }
+    }
+
+    function carregarPedidos() {
+      const tbody = document.getElementById('tabela-pedidos');
+      if (!pedidosLocais.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Nenhum pedido registrado ainda.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = pedidosLocais.map(p => `
+        <tr>
+          <td><strong>#${p.id}</strong></td>
+          <td>${p.servico}</td>
+          <td>${p.categoria}</td>
+          <td style="color:var(--amarelo); font-weight:600;">${p.dados}</td>
+          <td><span class="card-badge">${p.status}</span></td>
+          <td>${p.data}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Delegação global de cliques para garantir 100% de resposta em todos os botões
+    document.addEventListener('click', function(e) {
+      const abaEl = e.target.closest('[data-aba]');
+      if (abaEl) {
+        mudarAba(abaEl.getAttribute('data-aba'));
+        return;
+      }
+
+      const temaEl = e.target.closest('[data-tema]');
+      if (temaEl) {
+        document.documentElement.setAttribute('data-theme', temaEl.getAttribute('data-tema'));
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+        temaEl.classList.add('active');
+        return;
+      }
+
+      const durEl = e.target.closest('[data-duracao]');
+      if (durEl) {
+        filtroDuracaoAtual = durEl.getAttribute('data-duracao');
+        document.querySelectorAll('#filtros-aluguel .pill').forEach(p => p.classList.remove('active'));
+        durEl.classList.add('active');
+        renderizarAlugueis();
+        return;
+      }
+
+      const marcaEl = e.target.closest('[data-marca]');
+      if (marcaEl) {
+        filtroMarcaImeiAtual = marcaEl.getAttribute('data-marca');
+        document.querySelectorAll('#filtros-imei .pill').forEach(p => p.classList.remove('active'));
+        marcaEl.classList.add('active');
+        renderizarImei();
+        return;
+      }
+
+      const fecharEl = e.target.closest('[data-fechar]');
+      if (fecharEl) {
+        document.getElementById(fecharEl.getAttribute('data-fechar')).style.display = 'none';
+        return;
+      }
+
+      const alugarBtn = e.target.closest('.btn-alugar-item');
+      if (alugarBtn) {
+        abrirPedidoAluguel(alugarBtn.getAttribute('data-id'));
+        return;
+      }
+
+      const formBtn = e.target.closest('.btn-form-item');
+      if (formBtn) {
+        abrirPedidoFormulario(
+          formBtn.getAttribute('data-nome'),
+          formBtn.getAttribute('data-preco'),
+          formBtn.getAttribute('data-campo'),
+          formBtn.getAttribute('data-cat')
+        );
+        return;
+      }
+
+      const arqBtn = e.target.closest('.btn-baixar-arq');
+      if (arqBtn) {
+        const link = arqBtn.getAttribute('data-link');
+        const nome = arqBtn.getAttribute('data-nome');
+        if (link && link !== '#') window.open(link, '_blank');
+        else alert('📂 Iniciando download seguro do servidor:\n' + nome);
+        return;
+      }
+    });
+
+    document.getElementById('btn-abrir-pix').addEventListener('click', () => {
+      if (exigirLogin()) document.getElementById('modal-pix').style.display = 'flex';
+    });
+    document.getElementById('btn-pix-conta').addEventListener('click', () => {
+      if (exigirLogin()) document.getElementById('modal-pix').style.display = 'flex';
+    });
+    document.getElementById('btn-auth').addEventListener('click', () => {
+      if (usuario) mudarAba('conta');
+      else document.getElementById('modal-auth').style.display = 'flex';
+    });
+    document.getElementById('tab-btn-login').addEventListener('click', () => {
+      document.getElementById('form-login').style.display = 'block';
+      document.getElementById('form-cadastro').style.display = 'none';
+    });
+    document.getElementById('tab-btn-cadastro').addEventListener('click', () => {
+      document.getElementById('form-login').style.display = 'none';
+      document.getElementById('form-cadastro').style.display = 'block';
+    });
+
+    document.getElementById('btn-executar-cadastro').addEventListener('click', () => {
+      const nome = document.getElementById('cad-nome').value.trim();
+      const whatsapp = document.getElementById('cad-whats').value.trim();
+      const email = document.getElementById('cad-email').value.trim();
+      const senha = document.getElementById('cad-senha').value.trim();
+      if (!nome || !email || !senha) return alert('Preencha nome, e-mail e senha.');
+      usuario = { id: 1, nome, email, whatsapp, saldo_creditos: 100.00, tipo_conta: 'admin' };
+      localStorage.setItem('sbt_user', JSON.stringify(usuario));
+      atualizarInterfaceUsuario();
+      document.getElementById('modal-auth').style.display = 'none';
+      alert('🇧🇷 Bem-vindo ao Servidor Brasil Técnico Oficial, ' + usuario.nome + '!');
+    });
+
+    document.getElementById('btn-executar-login').addEventListener('click', () => {
+      const email = document.getElementById('login-email').value.trim();
+      const senha = document.getElementById('login-senha').value.trim();
+      if (!email || !senha) return alert('Informe e-mail e senha.');
+      usuario = { id: 1, nome: email.split('@')[0], email, saldo_creditos: 100.00, tipo_conta: 'admin' };
+      localStorage.setItem('sbt_user', JSON.stringify(usuario));
+      atualizarInterfaceUsuario();
+      document.getElementById('modal-auth').style.display = 'none';
+      alert('🇧🇷 Bem-vindo de volta, ' + usuario.nome + '!');
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      usuario = null;
+      localStorage.removeItem('sbt_user');
+      atualizarInterfaceUsuario();
+      mudarAba('inicio');
+    });
+
+    document.getElementById('btn-confirmar-pix').addEventListener('click', () => {
+      const valor = parseFloat(document.getElementById('valor-pix').value);
+      if (!valor || valor <= 0) return alert('Digite um valor válido.');
+      usuario.saldo_creditos = Number(((usuario.saldo_creditos || 0) + valor).toFixed(2));
+      localStorage.setItem('sbt_user', JSON.stringify(usuario));
+      atualizarInterfaceUsuario();
+      document.getElementById('modal-pix').style.display = 'none';
+      alert('💠 PIX de R$ ' + valor.toFixed(2).replace('.', ',') + ' aprovado na hora!');
+    });
+
+    document.getElementById('btn-salvar-admin').addEventListener('click', () => {
+      const tool = document.getElementById('admin-produto-id').value;
+      const login = document.getElementById('admin-login-tool').value;
+      const senha = document.getElementById('admin-senha-tool').value;
+      if (!login || !senha) return alert('Preencha login e senha da ferramenta.');
+      alert('✅ Conta salva no cofre próprio!\nFerramenta: ' + tool + '\nLogin: ' + login);
+      document.getElementById('admin-login-tool').value = '';
+      document.getElementById('admin-senha-tool').value = '';
+    });
+
+    document.getElementById('busca-aluguel').addEventListener('input', renderizarAlugueis);
+    document.getElementById('busca-creditos').addEventListener('input', renderizarCreditos);
+    document.getElementById('busca-imei').addEventListener('input', renderizarImei);
+    document.getElementById('busca-arquivos').addEventListener('input', renderizarArquivos);
+
+    document.getElementById('admin-produto-id').innerHTML = CATALOGO_ALUGUEIS.map(a => `<option value="${a.nome}">${a.nome}</option>`).join('');
+    renderizarDestaques();
+    renderizarAlugueis();
+    renderizarCreditos();
+    renderizarImei();
+    renderizarArquivos();
+    atualizarInterfaceUsuario();
+  </script>
+</body>
+</html>
