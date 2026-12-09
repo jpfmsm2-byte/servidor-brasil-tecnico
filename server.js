@@ -21,6 +21,99 @@ const pool = new Pool({
   ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false
 });
 
+const CATALOGO_COMPLETO = [
+  // ================= ALUGUÉIS DE FERRAMENTAS =================
+  ["UnlockTool — 6 Horas", "aluguel", "FRP Samsung, Xiaomi Mi Cloud, Huawei, Oppo, Vivo, Realme e Apple Ramdisk.", 15.00, 6, null],
+  ["UnlockTool — 12 Horas", "aluguel", "Acesso completo por 12h para serviços Qualcomm, MTK, Samsung, Xiaomi e Apple.", 22.00, 12, null],
+  ["UnlockTool — 24 Horas", "aluguel", "Aluguel diário completo para bancada com suporte multimarcas.", 32.00, 24, null],
+  ["Chimera Tool Pro — 12 Horas", "aluguel", "Reparo avançado, leitura de códigos, certificado, IMEI e firmware Samsung/Motorola.", 25.00, 12, null],
+  ["Chimera Tool Pro — 24 Horas", "aluguel", "Acesso completo de 24h a todos os módulos Chimera Pro.", 38.00, 24, null],
+  ["Android Multi Tool (AMT) — 6 Horas", "aluguel", "Flash, FRP e Reset de fábrica para Vivo, Tecno, Infinix, Xiaomi, Realme e Oppo.", 14.00, 6, null],
+  ["Android Multi Tool (AMT) — 12 Horas", "aluguel", "Operações rápidas via EDL, BROM, Preloader e Fastboot.", 20.00, 12, null],
+  ["TSM Pro Tool — 12 Horas", "aluguel", "Ferramenta rápida Qualcomm, MediaTek e remoção FRP em 1 clique.", 14.00, 12, null],
+  ["TSM Pro Tool — 24 Horas", "aluguel", "Acesso de 24h para FRP Samsung MTP/ADB, Xiaomi e Motorola.", 18.00, 24, null],
+  ["DFT Pro Tool — 12 Horas", "aluguel", "Especialista em Xiaomi, MediaTek, Qualcomm, Samsung e Huawei.", 20.00, 12, null],
+  ["DFT Pro Tool — 24 Horas", "aluguel", "Acesso completo de 24h para reparos avançados Xiaomi e MTK.", 28.00, 24, null],
+  ["EFT Pro Dongle — 12 Horas", "aluguel", "Suporte completo Samsung, Huawei, MTK e Qualcomm sem box física.", 16.00, 12, null],
+  ["EFT Pro Dongle — 24 Horas", "aluguel", "Aluguel de 24h para FRP, Flash e Root automático.", 24.00, 24, null],
+  ["TFM Tool Pro — 12 Horas", "aluguel", "Remoção de conta Google, Mi Account e operações em dispositivos MTK/SPD.", 15.00, 12, null],
+  ["Hydra Tool Digital — 12 Horas", "aluguel", "Soluções avançadas Qualcomm, MediaTek, Spreadtrum e Samsung.", 18.00, 12, null],
+  ["Octoplus Samsung Tool — 12 Horas", "aluguel", "Desbloqueio de rede, FRP, escrita de firmware e reparo Samsung.", 22.00, 12, null],
+  ["Octoplus FRP Tool — 12 Horas", "aluguel", "Remoção dedicada de conta Google para dezenas de marcas Android.", 18.00, 12, null],
+  ["Griffin-Unlocker Pro — 12 Horas", "aluguel", "Ferramenta completa para Apple, Samsung, Xiaomi e Qualcomm/MTK.", 20.00, 12, null],
+  ["Cheetah Tool Pro — 12 Horas", "aluguel", "Reparo de rede, FRP, Flash e desbloqueio Samsung, Xiaomi e LG.", 18.00, 12, null],
+  ["Pandora Digital Tool — 12 Horas", "aluguel", "Ferramenta poderosa para chipsets MediaTek, Motorola, Xiaomi e Samsung.", 26.00, 12, null],
+  ["Sigma Plus Digital — 12 Horas", "aluguel", "Serviços avançados Huawei, Motorola, MTK e Qualcomm.", 25.00, 12, null],
+  ["AnonySHU Tool — 12 Horas", "aluguel", "Soluções rápidas para remoção de bloqueios e FRP.", 16.00, 12, null],
+  ["MDM Fix Tool — 12 Horas", "aluguel", "Remoção e gerenciamento técnico de bloqueios corporativos/MDM.", 22.00, 12, null],
+  ["Pure Unlocker Pro — 12 Horas", "aluguel", "Desbloqueio FRP, Mi Account e operações rápidas multimarcas.", 16.00, 12, null],
+  ["Borneo Schematics — 24 Horas", "aluguel", "Acesso por 24h a esquemas elétricos, bitmaps e soluções de hardware.", 12.00, 24, null],
+  ["XinZhiZao (XZZ) Schematics — 24 Horas", "aluguel", "Diagramas de placa, layout PCB e medições para iPhone e Android.", 12.00, 24, null],
+
+  // ================= LICENÇAS & CRÉDITOS OFICIAIS =================
+  ["UnlockTool — Licença 3 Meses", "licenca", "Ativação oficial de 90 dias vinculada ao seu usuário/e-mail.", 115.00, null, "Usuário ou E-mail UnlockTool"],
+  ["UnlockTool — Licença 6 Meses", "licenca", "Ativação oficial de 180 dias vinculada ao seu usuário/e-mail.", 165.00, null, "Usuário ou E-mail UnlockTool"],
+  ["UnlockTool — Licença 1 Ano", "licenca", "Ativação oficial de 12 meses vinculada ao seu usuário/e-mail.", 245.00, null, "Usuário ou E-mail UnlockTool"],
+  ["Chimera Tool — Licença Samsung (1 Ano)", "licenca", "Licença anual oficial para dispositivos Samsung.", 380.00, null, "Username Chimera"],
+  ["Chimera Tool — Licença Pro (1 Ano)", "licenca", "Licença anual completa para todas as marcas suportadas.", 690.00, null, "Username Chimera"],
+  ["Android Multi Tool (AMT) — Licença 1 Ano", "licenca", "Ativação anual oficial da ferramenta AMT.", 230.00, null, "E-mail ou Username AMT"],
+  ["DFT Pro Tool — Licença 1 Ano", "licenca", "Ativação oficial de 12 meses no seu login DFT Pro.", 390.00, null, "Username DFT Pro"],
+  ["TFM Tool Pro — Licença 1 Ano", "licenca", "Licença anual oficial para módulos MTK, Qualcomm e SPD.", 220.00, null, "E-mail ou Username TFM"],
+  ["Cheetah Tool Pro — Licença 1 Ano", "licenca", "Ativação oficial de 1 ano para sua conta Cheetah Tool.", 260.00, null, "Username Cheetah Tool"],
+  ["Borneo Schematics — Licença 3 Meses (1 PC)", "licenca", "Código de ativação oficial de 90 dias para 1 computador.", 95.00, null, "E-mail para envio do Código"],
+  ["Borneo Schematics — Licença 1 Ano (1 PC)", "licenca", "Código de ativação oficial de 12 meses para 1 computador.", 235.00, null, "E-mail para envio do Código"],
+  ["XinZhiZao (XZZ) — Licença 1 Ano", "licenca", "Ativação oficial de 12 meses de esquemas elétricos.", 225.00, null, "Usuário ou E-mail XZZ"],
+  ["10 Créditos Chimera Tool", "licenca", "Créditos oficiais adicionados direto na sua conta Chimera.", 55.00, null, "Username Chimera"],
+  ["50 Créditos Chimera Tool", "licenca", "Pacote com 50 créditos oficiais para serviços via servidor.", 260.00, null, "Username Chimera"],
+  ["10 Créditos Android Multi Tool (AMT)", "licenca", "Recarga de créditos oficiais na sua conta AMT.", 60.00, null, "E-mail ou Username AMT"],
+  ["10 Créditos SamKey Code Reader", "licenca", "Créditos oficiais para leitura de códigos e desbloqueio Samsung.", 75.00, null, "Username SamKey"],
+  ["10 Créditos Magma Tool", "licenca", "Créditos oficiais para serviços Samsung via servidor.", 65.00, null, "Username Magma Tool"],
+  ["10 Créditos Global Unlocker Pro", "licenca", "Créditos para desbloqueio de rede Samsung, Motorola e LG.", 65.00, null, "Username Global Unlocker"],
+  ["100 Créditos Octoplus Server", "licenca", "Recarga oficial de créditos para operações no servidor Octoplus.", 85.00, null, "Username Octoplus"],
+  ["10 Créditos Griffin-Unlocker", "licenca", "Créditos para operações exclusivas via servidor Griffin.", 60.00, null, "Username Griffin-Unlocker"],
+
+  // ================= IMEI / SERVIÇOS REMOTOS =================
+  ["Remoção Mi Cloud Brasil (Limpo / Clean)", "imei", "Desbloqueio definitivo via servidor para aparelhos Xiaomi nacionais.", 85.00, null, "IMEI (15 dígitos) ou Código Lock"],
+  ["Remoção Mi Cloud Mundial (Clean)", "imei", "Desbloqueio definitivo de conta Mi para aparelhos importados.", 135.00, null, "IMEI (15 dígitos) ou Código Lock"],
+  ["FRP Samsung via Servidor (IMEI / SN) — Mundial", "imei", "Remoção de conta Google Samsung de qualquer binário e Android via serial.", 40.00, null, "IMEI ou Número de Série (SN)"],
+  ["FRP Motorola / Lenovo via Servidor", "imei", "Remoção remota de conta Google via código/serial.", 45.00, null, "IMEI ou Serial do Aparelho"],
+  ["FRP Xiaomi / Redmi / Poco via Servidor", "imei", "Remoção remota de conta Google sem precisar abrir o aparelho.", 50.00, null, "IMEI ou Código de Solicitação"],
+  ["FRP Honor / Huawei via Chave (Key)", "imei", "Geração de código oficial FRP Key pelo número de série.", 65.00, null, "Número de Série (SN) e Modelo"],
+  ["Consulta Apple GSX / iCloud (FMI) / Blacklist", "imei", "Relatório completo de status Find My iPhone, operadora e bloqueios.", 12.00, null, "IMEI ou Serial (SN) Apple"],
+  ["Consulta Completa Samsung (Garantia / Operadora / Knox)", "imei", "Verificação de país de origem, operadora, Knox Guard e status.", 10.00, null, "IMEI ou Serial (SN) Samsung"],
+  ["Consulta Blacklist Anatel / Mundial (IMEI)", "imei", "Verifica restrições de rede e impedimentos no IMEI.", 8.00, null, "IMEI (15 dígitos)"],
+  ["Desbloqueio de Operadora (SIM Unlock) — Importados", "imei", "Liberação oficial de rede para aparelhos bloqueados de fábrica.", 95.00, null, "IMEI (15 dígitos) e Operadora Original"],
+  ["Remoção MDM / KG Lock Samsung (Serviço Remoto)", "imei", "Serviço técnico especializado via servidor/acesso remoto.", 120.00, null, "Modelo, Binário e SN/IMEI"],
+
+  // ================= ARQUIVOS & FIRMWARES =================
+  ["Pacote Engenharia / Combination Samsung", "arquivo", "Arquivo técnico específico para testes, diagnóstico e desbloqueio.", 15.00, null, "Modelo Exato e Binário (Ex: A546E U8)"],
+  ["Arquivo MDM / KG Bypass (Engenharia)", "arquivo", "Arquivo especializado para procedimentos técnicos em bancada.", 25.00, null, "Modelo Exato e Binário do Aparelho"],
+  ["Dump / Firehose / Loader XML Exclusivo", "arquivo", "Arquivos autenticados para gravação via EDL / JTAG / UFS.", 20.00, null, "Modelo e Processador do Aparelho"],
+  ["Eng Firmware (ROM Engenharia) Xiaomi / Motorola", "arquivo", "Firmware de fábrica para reparo de base, calibração e testes.", 22.00, null, "Modelo Exato / Codinome do Aparelho"],
+  ["Arquivo EFS / QCN / NV Backup Certificado", "arquivo", "Arquivos de calibração de rede e baseband para restauração.", 18.00, null, "Modelo Exato do Aparelho"],
+  ["Firmware Oficial Patch / Unbrick Direto", "arquivo", "ROM testada para recuperação de aparelho travado no logo ou brickado.", 15.00, null, "Modelo Exato e Região/Operadora"],
+
+  // ================= CONNECT / BOX (USB REDIRECTOR) =================
+  ["USB Redirector / Connect — Acesso 24 Horas", "box", "Compartilhamento remoto de porta USB para serviços à distância.", 15.00, 24, "E-mail ou ID para Vinculação"],
+  ["USB Redirector / Connect — Plano 7 Dias", "box", "Acesso de 7 dias ao servidor de redirecionamento USB remoto.", 25.00, 168, "E-mail ou ID para Vinculação"],
+  ["USB Redirector / Connect — Plano 30 Dias", "box", "Acesso ilimitado por 30 dias ao sistema de conexão remota USB.", 45.00, 720, "E-mail ou ID para Vinculação"],
+  ["USB Redirector / Connect — Plano 3 Meses", "box", "Plano trimestral para bancadas e técnicos remotos.", 110.00, 2160, "E-mail ou ID para Vinculação"],
+  ["USB Redirector / Connect — Plano 1 Ano", "box", "Assinatura anual completa para técnicos e servidores remotos.", 290.00, 8760, "E-mail ou ID para Vinculação"],
+  ["TrinkUnlock Box Virtual — Acesso Remoto 12 Horas", "box", "Acesso remoto a box física compartilhada via servidor.", 28.00, 12, "WhatsApp e Ferramenta Desejada"]
+];
+
+async function sincronizarCatalogoPadrao() {
+  for (const item of CATALOGO_COMPLETO) {
+    const existe = await pool.query("SELECT id FROM produtos WHERE nome = $1", [item[0]]);
+    if (existe.rows.length === 0) {
+      await pool.query(
+        "INSERT INTO produtos (nome, categoria, descricao, preco, duracao_horas, requer_campo) VALUES ($1, $2, $3, $4, $5, $6)",
+        item
+      );
+    }
+  }
+}
+
 async function inicializarBanco() {
   try {
     await pool.query(`CREATE TABLE IF NOT EXISTS usuarios (
@@ -46,7 +139,7 @@ async function inicializarBanco() {
 
     await pool.query(`CREATE TABLE IF NOT EXISTS estoque_contas (
       id SERIAL PRIMARY KEY,
-      produto_id INTEGER NOT NULL REFERENCES produtos(id),
+      produto_id INTEGER NOT NULL REFERENCES produtos(id) ON DELETE CASCADE,
       login_ferramenta TEXT NOT NULL,
       senha_ferramenta TEXT NOT NULL,
       status TEXT DEFAULT 'disponivel'
@@ -89,26 +182,8 @@ async function inicializarBanco() {
       );
     }
 
-    const resProd = await pool.query("SELECT COUNT(*) AS total FROM produtos");
-    if (parseInt(resProd.rows[0].total, 10) === 0) {
-      const catalogo = [
-        ["Unlock Tool — 6 Horas", "aluguel", "FRP Samsung, Xiaomi Mi Cloud, Huawei, Oppo e Apple Ramdisk.", 15.00, 6, null],
-        ["Chimera Tool Pro — 12 Horas", "aluguel", "Reparo avançado, códigos, certificado e firmware Samsung/Motorola.", 25.00, 12, null],
-        ["TSM Pro Tool — 24 Horas", "aluguel", "Ferramenta rápida Qualcomm, MediaTek e remoção FRP em 1 clique.", 18.00, 24, null],
-        ["EFT Pro Dongle — 12 Horas", "aluguel", "Suporte completo Samsung, Huawei, MTK e Qualcomm sem box física.", 16.00, 12, null],
-        ["Unlock Tool — Licença 1 Ano", "licenca", "Ativação oficial de 12 meses vinculada ao seu usuário/e-mail.", 245.00, null, "Usuário ou E-mail Unlock Tool"],
-        ["10 Créditos Chimera Tool", "licenca", "Créditos oficiais adicionados direto na sua conta Chimera.", 55.00, null, "Username Chimera"],
-        ["Remoção Mi Cloud Brasil (Limpo)", "imei", "Desbloqueio definitivo via servidor para aparelhos Xiaomi nacionais.", 85.00, null, "IMEI (15 dígitos) ou Código Lock"],
-        ["FRP Samsung via Servidor (IMEI/SN)", "imei", "Remoção de conta Google Samsung de qualquer binário via serial.", 40.00, null, "IMEI ou Número de Série (SN)"]
-      ];
-      for (const item of catalogo) {
-        await pool.query(
-          "INSERT INTO produtos (nome, categoria, descricao, preco, duracao_horas, requer_campo) VALUES ($1, $2, $3, $4, $5, $6)",
-          item
-        );
-      }
-    }
-    console.log('🇧🇷 PostgreSQL conectado e conta administradora sincronizada!');
+    await sincronizarCatalogoPadrao();
+    console.log('🇧🇷 PostgreSQL conectado e catálogo completo sincronizado!');
   } catch (err) {
     console.error('Erro ao inicializar PostgreSQL:', err.message);
   }
@@ -307,7 +382,7 @@ app.post('/api/comprar', autenticar, async (req, res) => {
         });
       }
     } else {
-      const dadosEntrega = `Dados enviados: ${dado_cliente.trim()}`;
+      const dadosEntrega = `Dados enviados: ${dado_cliente ? dado_cliente.trim() : 'Solicitação padrão'}`;
       await pool.query("UPDATE usuarios SET saldo = $1 WHERE id = $2", [novoSaldo, usuario.id]);
       await pool.query(
         `INSERT INTO pedidos (usuario_id, produto_id, categoria, nome_servico, dados_entrega, valor, status)
@@ -365,6 +440,70 @@ app.post('/api/pix/confirmar', async (req, res) => {
   }
 });
 
+// ================= ROTAS ADM: CATÁLOGO DE PRODUTOS =================
+app.post('/api/admin/sincronizar-catalogo', autenticar, apenasAdmin, async (req, res) => {
+  try {
+    await sincronizarCatalogoPadrao();
+    res.json({ mensagem: 'Catálogo completo sincronizado com sucesso!' });
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+app.post('/api/admin/produtos', autenticar, apenasAdmin, async (req, res) => {
+  try {
+    const { nome, categoria, descricao, preco, duracao_horas, requer_campo } = req.body;
+    if (!nome || !categoria || !preco) {
+      return res.status(400).json({ erro: 'Preencha nome, categoria e preço.' });
+    }
+    await pool.query(
+      "INSERT INTO produtos (nome, categoria, descricao, preco, duracao_horas, requer_campo) VALUES ($1, $2, $3, $4, $5, $6)",
+      [
+        nome.trim(),
+        categoria.trim(),
+        descricao ? descricao.trim() : '',
+        parseFloat(preco),
+        duracao_horas ? parseInt(duracao_horas, 10) : null,
+        requer_campo && requer_campo.trim() ? requer_campo.trim() : null
+      ]
+    );
+    res.json({ mensagem: 'Item adicionado ao catálogo com sucesso!' });
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+app.put('/api/admin/produtos/:id', autenticar, apenasAdmin, async (req, res) => {
+  try {
+    const { nome, categoria, descricao, preco, duracao_horas, requer_campo } = req.body;
+    await pool.query(
+      "UPDATE produtos SET nome = $1, categoria = $2, descricao = $3, preco = $4, duracao_horas = $5, requer_campo = $6 WHERE id = $7",
+      [
+        nome.trim(),
+        categoria.trim(),
+        descricao ? descricao.trim() : '',
+        parseFloat(preco),
+        duracao_horas ? parseInt(duracao_horas, 10) : null,
+        requer_campo && requer_campo.trim() ? requer_campo.trim() : null,
+        req.params.id
+      ]
+    );
+    res.json({ mensagem: 'Item atualizado com sucesso!' });
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+app.delete('/api/admin/produtos/:id', autenticar, apenasAdmin, async (req, res) => {
+  try {
+    await pool.query("DELETE FROM produtos WHERE id = $1", [req.params.id]);
+    res.json({ mensagem: 'Item excluído do catálogo.' });
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// ================= ROTAS ADM: PEDIDOS, ESTOQUE E USUÁRIOS =================
 app.get('/api/admin/pedidos', autenticar, apenasAdmin, async (req, res) => {
   try {
     const sql = `
@@ -385,7 +524,7 @@ app.post('/api/admin/pedidos/:id/concluir', autenticar, apenasAdmin, async (req,
   try {
     const { resposta } = req.body;
     const pedidoId = req.params.id;
-    if (!resposta || !resposta.trim()) return res.status(400).json({ erro: 'Digite o login/senha ou código de liberação.' });
+    if (!resposta || !resposta.trim()) return res.status(400).json({ erro: 'Digite o login/senha, link ou código de liberação.' });
 
     const pRes = await pool.query(
       "SELECT p.*, pr.duracao_horas FROM pedidos p LEFT JOIN produtos pr ON p.produto_id = pr.id WHERE p.id = $1",

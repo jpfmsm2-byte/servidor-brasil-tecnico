@@ -1,7 +1,7 @@
 {
-  "name": "servidor-brasil-tecnico",
-  "version": "2.0.0",
-  "description": "Plataforma Oficial de Solucoes GSM - Servidor Brasil Tecnico",
+  "name": "servidor-brasil-tecnico-oficial",
+  "version": "1.0.0",
+  "description": "Plataforma Oficial de Solucoes GSM, Aluguel de Ferramentas, Licencas e Servicos IMEI",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -13,5 +13,8 @@
     "jsonwebtoken": "^9.0.2",
     "node-cron": "^3.0.3",
     "pg": "^8.11.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }
