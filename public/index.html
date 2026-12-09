@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Servidor Brasil Técnico Oficial — Aluguéis, Créditos, IMEI e Arquivos</title>
+  <title>Servidor Brasil Técnico Oficial — Soluções GSM</title>
   <style>
     :root {
       --bg-body: #041126;
@@ -50,13 +50,11 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg-body); color: var(--text-main); transition: 0.25s; line-height: 1.5; }
 
-    /* Faixa Brasil */
     .brasil-strip {
       height: 5px;
       background: linear-gradient(90deg, #009c3b 0%, #009c3b 35%, #ffdf00 35%, #ffdf00 70%, #002776 70%, #002776 100%);
     }
 
-    /* Cabeçalho */
     header {
       position: sticky; top: 0; z-index: 100;
       background: var(--header-bg); backdrop-filter: blur(12px);
@@ -107,14 +105,11 @@
       padding: 0.5rem 1rem; border-radius: 8px; font-weight: 800; cursor: pointer; font-size: 0.88rem;
     }
 
-    /* Abas */
-    .tab-section { display: none; animation: fadeIn 0.25s ease; }
+    .tab-section { display: none; }
     .tab-section.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .container { max-width: 1240px; margin: 0 auto; padding: 2rem 4%; }
 
-    /* Hero */
     .hero {
       text-align: center; padding: 3rem 4% 2rem;
       background: radial-gradient(circle at top, rgba(0, 156, 59, 0.22), transparent 65%);
@@ -128,31 +123,26 @@
     .hero h1 { font-size: 2.35rem; font-weight: 900; margin-bottom: 0.75rem; }
     .hero p { color: var(--text-muted); max-width: 720px; margin: 0 auto 1.5rem; font-size: 1.05rem; }
 
-    /* Barra de Busca e Filtros */
     .catalog-header {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
       margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);
     }
-    .search-box {
-      display: flex; gap: 0.5rem; flex: 1; min-width: 260px; max-width: 450px;
-    }
+    .search-box { display: flex; gap: 0.5rem; flex: 1; min-width: 260px; max-width: 450px; }
     .search-box input {
       width: 100%; padding: 0.6rem 0.9rem; border-radius: 8px;
       border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-size: 0.92rem;
     }
-    .filter-pills { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .filter-pills { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
     .pill {
       background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main);
       padding: 0.4rem 0.85rem; border-radius: 20px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
     .pill.active { background: var(--amarelo); color: #002776; border-color: var(--amarelo); }
 
-    /* Grids e Cards */
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 1.2rem; }
     .card {
       background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--verde);
       border-radius: 12px; padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between;
-      transition: 0.2s;
     }
     .card:hover { transform: translateY(-3px); background: var(--bg-card-hover); border-color: var(--amarelo); }
     .card-badge {
@@ -161,14 +151,12 @@
     }
     .card h3 { font-size: 1.08rem; margin-bottom: 0.4rem; }
     .card p { color: var(--text-muted); font-size: 0.86rem; margin-bottom: 1rem; }
-    .card-meta { font-size: 0.78rem; color: var(--amarelo); margin-bottom: 0.8rem; font-weight: 600; }
     .price-row {
       display: flex; justify-content: space-between; align-items: center;
       padding-top: 0.85rem; border-top: 1px solid var(--border);
     }
     .price { font-size: 1.22rem; font-weight: 900; color: var(--amarelo); }
 
-    /* Lista Estilo Servidor GSM (IMEI / Créditos / Arquivos) */
     .service-group {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
       margin-bottom: 1.5rem; overflow: hidden;
@@ -180,10 +168,9 @@
     }
     .service-row {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
-      padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); transition: 0.15s;
+      padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
     }
     .service-row:last-child { border-bottom: none; }
-    .service-row:hover { background: var(--bg-card-hover); }
     .service-info { flex: 1; min-width: 240px; }
     .service-info h4 { font-size: 0.98rem; margin-bottom: 0.25rem; }
     .service-info small { color: var(--text-muted); font-size: 0.82rem; display: block; }
@@ -192,15 +179,13 @@
     .tag-instant { color: #4ade80; }
     .service-action { display: flex; align-items: center; gap: 1rem; }
 
-    /* Tabela Minha Conta */
     table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 10px; overflow: hidden; }
     th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
     th { background: var(--azul); color: var(--amarelo); }
 
-    /* Modal */
     .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-      justify-content: center; align-items: center; z-index: 300; padding: 1rem;
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      justify-content: center; align-items: center; z-index: 9999; padding: 1rem;
     }
     .modal-box {
       background: var(--bg-card); border: 2px solid var(--amarelo); border-radius: 14px;
@@ -209,7 +194,7 @@
     .modal-box h3 { color: var(--amarelo); margin-bottom: 0.6rem; }
     .form-group { margin-bottom: 0.95rem; }
     .form-group label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.35rem; }
-    .form-group input, .form-group select, .form-group textarea {
+    .form-group input, .form-group select {
       width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border);
       background: var(--bg-body); color: var(--text-main); font-size: 0.92rem;
     }
@@ -224,50 +209,49 @@
   <div class="brasil-strip"></div>
 
   <header>
-    <div class="logo" onclick="mudarAba('inicio')">
+    <div class="logo" data-aba="inicio">
       🇧🇷 SERVIDOR <span class="v">BRASIL</span> <span class="a">TÉCNICO</span> OFICIAL
     </div>
 
     <nav>
-      <button class="nav-btn active" id="btn-inicio" onclick="mudarAba('inicio')">🏠 Início</button>
-      <button class="nav-btn" id="btn-alugueis" onclick="mudarAba('alugueis')">🛠️ Aluguéis</button>
-      <button class="nav-btn" id="btn-creditos" onclick="mudarAba('creditos')">🔑 Licenças / Créditos</button>
-      <button class="nav-btn" id="btn-imei" onclick="mudarAba('imei')">📱 IMEI / Serviços</button>
-      <button class="nav-btn" id="btn-arquivos" onclick="mudarAba('arquivos')">📂 Arquivos</button>
-      <button class="nav-btn" id="btn-conta" onclick="mudarAba('conta')">👤 Minha Conta</button>
-      <button class="nav-btn" id="btn-admin" style="display:none; border-color:var(--amarelo);" onclick="mudarAba('admin')">⚙️ Admin</button>
+      <button type="button" class="nav-btn active" id="btn-inicio" data-aba="inicio">🏠 Início</button>
+      <button type="button" class="nav-btn" id="btn-alugueis" data-aba="alugueis">🛠️ Aluguéis</button>
+      <button type="button" class="nav-btn" id="btn-creditos" data-aba="creditos">🔑 Licenças / Créditos</button>
+      <button type="button" class="nav-btn" id="btn-imei" data-aba="imei">📱 IMEI / Serviços</button>
+      <button type="button" class="nav-btn" id="btn-arquivos" data-aba="arquivos">📂 Arquivos</button>
+      <button type="button" class="nav-btn" id="btn-conta" data-aba="conta">👤 Minha Conta</button>
+      <button type="button" class="nav-btn" id="btn-admin" style="display:none; border-color:var(--amarelo);" data-aba="admin">⚙️ Admin</button>
     </nav>
 
     <div class="header-actions">
       <div class="theme-switcher">
-        <button class="theme-btn active" onclick="setTheme('brasil', this)">🇧🇷 Brasil</button>
-        <button class="theme-btn" onclick="setTheme('dark', this)">🌙 Preto</button>
-        <button class="theme-btn" onclick="setTheme('light', this)">☀ Claro</button>
+        <button type="button" class="theme-btn active" data-tema="brasil">🇧🇷 Brasil</button>
+        <button type="button" class="theme-btn" data-tema="dark">🌙 Preto</button>
+        <button type="button" class="theme-btn" data-tema="light">☀ Claro</button>
       </div>
 
-      <div class="wallet-badge" onclick="abrirModalPix()">
+      <div class="wallet-badge" id="btn-abrir-pix">
         💰 Saldo: <span id="saldo-topo">R$ 0,00</span> (+ PIX)
       </div>
 
-      <button class="btn-verde" id="btn-auth" onclick="abrirModalAuth()">Entrar / Cadastrar</button>
+      <button type="button" class="btn-verde" id="btn-auth">Entrar / Cadastrar</button>
     </div>
   </header>
 
-  <!-- ==================== ABA 1: INÍCIO ==================== -->
   <section id="tab-inicio" class="tab-section active">
     <div class="hero">
       <div class="hero-tag">⚡ SERVIDOR GSM PRÓPRIO 100% BRASILEIRO • ENTREGA AUTOMÁTICA 24/7</div>
       <h1>Mais possibilidades para a sua assistência técnica</h1>
       <p>Aluguel imediato de boxes digitais, ativação de licenças oficiais, créditos de servidor, remoção de contas via IMEI e downloads verificados.</p>
       <div style="display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap;">
-        <button class="btn-amarelo" onclick="mudarAba('alugueis')">🛠️ Ver Aluguel de Ferramentas</button>
-        <button class="btn-verde" onclick="mudarAba('imei')">📱 Ver Serviços IMEI / E-mail</button>
+        <button type="button" class="btn-amarelo" data-aba="alugueis">🛠️ Ver Aluguel de Ferramentas</button>
+        <button type="button" class="btn-verde" data-aba="imei">📱 Ver Serviços IMEI / E-mail</button>
       </div>
     </div>
 
     <div class="container">
       <div class="grid-4" style="margin-bottom:2.5rem;">
-        <div class="card" style="cursor:pointer;" onclick="mudarAba('alugueis')">
+        <div class="card" style="cursor:pointer;" data-aba="alugueis">
           <div>
             <span class="card-badge">ATIVAÇÃO IMEDIATA</span>
             <h3>🛠️ Aluguel de Ferramentas</h3>
@@ -276,7 +260,7 @@
           <strong style="color:var(--amarelo);">Acessar catálogo →</strong>
         </div>
 
-        <div class="card" style="cursor:pointer;" onclick="mudarAba('creditos')">
+        <div class="card" style="cursor:pointer;" data-aba="creditos">
           <div>
             <span class="card-badge">OFICIAL & DIRETO</span>
             <h3>🔑 Licenças / Créditos</h3>
@@ -285,7 +269,7 @@
           <strong style="color:var(--amarelo);">Ver licenças e créditos →</strong>
         </div>
 
-        <div class="card" style="cursor:pointer;" onclick="mudarAba('imei')">
+        <div class="card" style="cursor:pointer;" data-aba="imei">
           <div>
             <span class="card-badge">SERVIDOR REMOTO</span>
             <h3>📱 IMEI / Serviços</h3>
@@ -294,7 +278,7 @@
           <strong style="color:var(--amarelo);">Ver tabela IMEI →</strong>
         </div>
 
-        <div class="card" style="cursor:pointer;" onclick="mudarAba('arquivos')">
+        <div class="card" style="cursor:pointer;" data-aba="arquivos">
           <div>
             <span class="card-badge">SUPORTE TÉCNICO</span>
             <h3>📂 Arquivos & Drivers</h3>
@@ -309,7 +293,6 @@
     </div>
   </section>
 
-  <!-- ==================== ABA 2: ALUGUÉIS ==================== -->
   <section id="tab-alugueis" class="tab-section">
     <div class="container">
       <div class="catalog-header">
@@ -318,23 +301,22 @@
           <p style="color:var(--text-muted); font-size:0.9rem;">Login e senha liberados automaticamente na tela assim que confirmar o pedido.</p>
         </div>
         <div class="search-box">
-          <input type="text" id="busca-aluguel" placeholder="Buscar ferramenta (ex: Unlock, Chimera, Pandora)..." oninput="renderizarAlugueis()">
+          <input type="text" id="busca-aluguel" placeholder="Buscar ferramenta (ex: Unlock, Chimera, Pandora)...">
         </div>
       </div>
 
-      <div class="filter-pills" style="margin-bottom:1.5rem;" id="filtros-aluguel">
-        <button class="pill active" onclick="filtrarAluguel('todos', this)">Todas</button>
-        <button class="pill" onclick="filtrarAluguel('6h', this)">6 Horas</button>
-        <button class="pill" onclick="filtrarAluguel('12h', this)">12 Horas</button>
-        <button class="pill" onclick="filtrarAluguel('24h', this)">24 Horas</button>
-        <button class="pill" onclick="filtrarAluguel('48h', this)">48 Horas</button>
+      <div class="filter-pills" id="filtros-aluguel">
+        <button type="button" class="pill active" data-duracao="todos">Todas</button>
+        <button type="button" class="pill" data-duracao="6h">6 Horas</button>
+        <button type="button" class="pill" data-duracao="12h">12 Horas</button>
+        <button type="button" class="pill" data-duracao="24h">24 Horas</button>
+        <button type="button" class="pill" data-duracao="48h">48 Horas</button>
       </div>
 
       <div class="grid-4" id="lista-alugueis"></div>
     </div>
   </section>
 
-  <!-- ==================== ABA 3: LICENÇAS / CRÉDITOS ==================== -->
   <section id="tab-creditos" class="tab-section">
     <div class="container">
       <div class="catalog-header">
@@ -343,7 +325,7 @@
           <p style="color:var(--text-muted); font-size:0.9rem;">Informe o usuário ou e-mail da sua conta na ferramenta para receber a ativação ou os créditos.</p>
         </div>
         <div class="search-box">
-          <input type="text" id="busca-creditos" placeholder="Buscar licença ou crédito (ex: SamKey, Chimera, Borneo)..." oninput="renderizarCreditos()">
+          <input type="text" id="busca-creditos" placeholder="Buscar licença ou crédito (ex: SamKey, Chimera, Borneo)...">
         </div>
       </div>
 
@@ -351,7 +333,6 @@
     </div>
   </section>
 
-  <!-- ==================== ABA 4: IMEI / SERVIÇOS ==================== -->
   <section id="tab-imei" class="tab-section">
     <div class="container">
       <div class="catalog-header">
@@ -360,23 +341,22 @@
           <p style="color:var(--text-muted); font-size:0.9rem;">Selecione o serviço desejado, preencha o IMEI/SN ou e-mail vinculado e acompanhe em Minha Conta.</p>
         </div>
         <div class="search-box">
-          <input type="text" id="busca-imei" placeholder="Buscar serviço (ex: Mi Cloud, FRP, iCloud, KG)..." oninput="renderizarImei()">
+          <input type="text" id="busca-imei" placeholder="Buscar serviço (ex: Mi Cloud, FRP, iCloud, KG)...">
         </div>
       </div>
 
-      <div class="filter-pills" style="margin-bottom:1.5rem;" id="filtros-imei">
-        <button class="pill active" onclick="filtrarImei('todos', this)">Todos os Serviços</button>
-        <button class="pill" onclick="filtrarImei('xiaomi', this)">Xiaomi / Mi Cloud</button>
-        <button class="pill" onclick="filtrarImei('samsung', this)">Samsung FRP / KG</button>
-        <button class="pill" onclick="filtrarImei('apple', this)">Apple / iCloud</button>
-        <button class="pill" onclick="filtrarImei('operadora', this)">Operadoras & Checks</button>
+      <div class="filter-pills" id="filtros-imei">
+        <button type="button" class="pill active" data-marca="todos">Todos os Serviços</button>
+        <button type="button" class="pill" data-marca="xiaomi">Xiaomi / Mi Cloud</button>
+        <button type="button" class="pill" data-marca="samsung">Samsung FRP / KG</button>
+        <button type="button" class="pill" data-marca="apple">Apple / iCloud</button>
+        <button type="button" class="pill" data-marca="operadora">Operadoras & Checks</button>
       </div>
 
       <div id="lista-imei"></div>
     </div>
   </section>
 
-  <!-- ==================== ABA 5: ARQUIVOS ==================== -->
   <section id="tab-arquivos" class="tab-section">
     <div class="container">
       <div class="catalog-header">
@@ -385,7 +365,7 @@
           <p style="color:var(--text-muted); font-size:0.9rem;">Ferramentas essenciais e drivers testados pela equipe do Servidor Brasil Técnico Oficial.</p>
         </div>
         <div class="search-box">
-          <input type="text" id="busca-arquivos" placeholder="Buscar arquivo ou driver..." oninput="renderizarArquivos()">
+          <input type="text" id="busca-arquivos" placeholder="Buscar arquivo ou driver...">
         </div>
       </div>
 
@@ -393,7 +373,6 @@
     </div>
   </section>
 
-  <!-- ==================== ABA 6: MINHA CONTA ==================== -->
   <section id="tab-conta" class="tab-section">
     <div class="container">
       <div class="catalog-header">
@@ -402,8 +381,8 @@
           <p id="info-usuario-logado" style="color:var(--text-muted); font-size:0.9rem;">Faça login para visualizar seus aluguéis ativos e respostas de IMEI.</p>
         </div>
         <div style="display:flex; gap:0.6rem;">
-          <button class="btn-amarelo" onclick="abrirModalPix()">+ Adicionar Créditos PIX</button>
-          <button class="btn-verde" style="background:#dc2626;" onclick="fazerLogout()">Sair da Conta</button>
+          <button type="button" class="btn-amarelo" id="btn-pix-conta">+ Adicionar Créditos PIX</button>
+          <button type="button" class="btn-verde" style="background:#dc2626;" id="btn-logout">Sair da Conta</button>
         </div>
       </div>
 
@@ -427,7 +406,6 @@
     </div>
   </section>
 
-  <!-- ==================== ABA 7: ADMIN ==================== -->
   <section id="tab-admin" class="tab-section">
     <div class="container">
       <h2 style="color:var(--amarelo); margin-bottom:1rem;">⚙️ Painel Administrativo — Adicionar Contas ao Cofre Próprio</h2>
@@ -444,12 +422,11 @@
           <label>Senha da Conta da Ferramenta</label>
           <input type="text" id="admin-senha-tool" placeholder="ex: Brasil@2026">
         </div>
-        <button class="btn-amarelo" onclick="cadastrarEstoqueAdmin()">Salvar Conta no Cofre Próprio</button>
+        <button type="button" class="btn-amarelo" id="btn-salvar-admin">Salvar Conta no Cofre Próprio</button>
       </div>
     </div>
   </section>
 
-  <!-- ==================== MODAL PEDIDO / IMEI / CRÉDITOS ==================== -->
   <div class="modal-overlay" id="modal-pedido">
     <div class="modal-box">
       <h3 id="mp-titulo">Solicitar Serviço</h3>
@@ -458,25 +435,24 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; padding-top:1rem; border-top:1px solid var(--border);">
         <strong style="color:var(--amarelo); font-size:1.15rem;" id="mp-preco">R$ 0,00</strong>
         <div style="display:flex; gap:0.6rem;">
-          <button class="btn-verde" style="background:#475569;" onclick="fecharModal('modal-pedido')">Cancelar</button>
-          <button class="btn-amarelo" id="mp-confirmar">Confirmar Pedido</button>
+          <button type="button" class="btn-verde" style="background:#475569;" data-fechar="modal-pedido">Cancelar</button>
+          <button type="button" class="btn-amarelo" id="mp-confirmar">Confirmar Pedido</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL LOGIN / CADASTRO ==================== -->
   <div class="modal-overlay" id="modal-auth">
     <div class="modal-box">
       <div style="display:flex; gap:0.5rem; margin-bottom:1.2rem;">
-        <button class="btn-amarelo" style="flex:1;" onclick="alternarFormAuth('login')">Entrar</button>
-        <button class="btn-verde" style="flex:1;" onclick="alternarFormAuth('cadastro')">Criar Conta</button>
+        <button type="button" class="btn-amarelo" style="flex:1;" id="tab-btn-login">Entrar</button>
+        <button type="button" class="btn-verde" style="flex:1;" id="tab-btn-cadastro">Criar Conta</button>
       </div>
 
       <div id="form-login">
         <div class="form-group"><label>E-mail</label><input type="email" id="login-email" placeholder="seu@email.com"></div>
         <div class="form-group"><label>Senha</label><input type="password" id="login-senha" placeholder="••••••••"></div>
-        <button class="btn-amarelo" style="width:100%;" onclick="executarLogin()">Acessar Servidor</button>
+        <button type="button" class="btn-amarelo" style="width:100%;" id="btn-executar-login">Acessar Servidor</button>
       </div>
 
       <div id="form-cadastro" style="display:none;">
@@ -484,14 +460,13 @@
         <div class="form-group"><label>WhatsApp</label><input type="text" id="cad-whats" placeholder="(85) 99999-9999"></div>
         <div class="form-group"><label>E-mail</label><input type="email" id="cad-email" placeholder="seu@email.com"></div>
         <div class="form-group"><label>Senha</label><input type="password" id="cad-senha" placeholder="Crie uma senha"></div>
-        <button class="btn-verde" style="width:100%;" onclick="executarCadastro()">Finalizar Cadastro</button>
+        <button type="button" class="btn-verde" style="width:100%;" id="btn-executar-cadastro">Finalizar Cadastro</button>
       </div>
 
-      <button class="nav-btn" style="width:100%; margin-top:0.8rem;" onclick="fecharModal('modal-auth')">Fechar</button>
+      <button type="button" class="nav-btn" style="width:100%; margin-top:0.8rem;" data-fechar="modal-auth">Fechar</button>
     </div>
   </div>
 
-  <!-- ==================== MODAL RECARGA PIX ==================== -->
   <div class="modal-overlay" id="modal-pix">
     <div class="modal-box">
       <h3>💠 Adicionar Créditos via PIX</h3>
@@ -501,8 +476,8 @@
         <input type="number" id="valor-pix" value="50" min="5">
       </div>
       <div style="display:flex; gap:0.6rem; justify-content:flex-end;">
-        <button class="btn-verde" style="background:#475569;" onclick="fecharModal('modal-pix')">Cancelar</button>
-        <button class="btn-amarelo" onclick="confirmarPix()">Gerar & Confirmar PIX</button>
+        <button type="button" class="btn-verde" style="background:#475569;" data-fechar="modal-pix">Cancelar</button>
+        <button type="button" class="btn-amarelo" id="btn-confirmar-pix">Gerar & Confirmar PIX</button>
       </div>
     </div>
   </div>
@@ -513,16 +488,15 @@
   </footer>
 
   <script>
-    // ==================== CATÁLOGO COMPLETO DO SERVIDOR ====================
     const CATALOGO_ALUGUEIS = [
       { id: 1, nome: 'Unlock Tool — 6 Horas', duracao: '6h', preco: 15.00, desc: 'FRP, Mi Cloud, Flash e Bootloader para Xiaomi, Samsung, Motorola e Apple.' },
-      { id: 2, nome: 'Unlock Tool — 24 Horas', duracao: '24h', preco: 28.00, desc: 'Acesso completo por 1 dia inteiro com troca livre de PC respeitando o limite da tool.' },
-      { id: 3, nome: 'Chimera Tool Pro — 12 Horas', duracao: '12h', preco: 26.00, desc: 'Reparo avançado Samsung, Xiaomi, Huawei, Motorola e LG sem precisar de box física.' },
-      { id: 4, nome: 'Chimera Tool Pro — 48 Horas', duracao: '48h', preco: 48.00, desc: 'Plano estendido de 2 dias para bancadas com alto fluxo de aparelhos.' },
-      { id: 5, nome: 'TSM Pro Tool — 24 Horas', duracao: '24h', preco: 18.00, desc: 'Soluções rápidas Qualcomm, MediaTek e Spreadtrum com entrega instantânea.' },
-      { id: 6, nome: 'Pandora Box Digital — 24 Horas', duracao: '24h', preco: 32.00, desc: 'Especialista em processadores MediaTek, Motorola, Xiaomi e Realme.' },
+      { id: 2, nome: 'Unlock Tool — 24 Horas', duracao: '24h', preco: 28.00, desc: 'Acesso completo por 1 dia inteiro com troca livre de PC.' },
+      { id: 3, nome: 'Chimera Tool Pro — 12 Horas', duracao: '12h', preco: 26.00, desc: 'Reparo avançado Samsung, Xiaomi, Huawei, Motorola e LG.' },
+      { id: 4, nome: 'Chimera Tool Pro — 48 Horas', duracao: '48h', preco: 48.00, desc: 'Plano estendido de 2 dias para bancadas com alto fluxo.' },
+      { id: 5, nome: 'TSM Pro Tool — 24 Horas', duracao: '24h', preco: 18.00, desc: 'Soluções rápidas Qualcomm, MediaTek e Spreadtrum.' },
+      { id: 6, nome: 'Pandora Box Digital — 24 Horas', duracao: '24h', preco: 32.00, desc: 'Especialista em processadores MediaTek, Motorola e Xiaomi.' },
       { id: 7, nome: 'EFT Pro Dongle — 12 Horas', duracao: '12h', preco: 19.00, desc: 'Remoção de FRP, flash e utilitários completos para Android.' },
-      { id: 8, nome: 'TFM Tool Pro — 24 Horas', duracao: '24h', preco: 20.00, desc: 'Operações rápidas em dispositivos MediaTek e Qualcomm recentes.' },
+      { id: 8, nome: 'TFM Tool Pro — 24 Horas', duracao: '24h', preco: 20.00, desc: 'Operações rápidas em dispositivos MediaTek e Qualcomm.' },
       { id: 9, nome: 'Octoplus Samsung/FRP — 12 Horas', duracao: '12h', preco: 22.00, desc: 'Desbloqueio e manutenção oficial para linha Samsung Galaxy.' },
       { id: 10, nome: 'Griffin-Unlocker — 24 Horas', duracao: '24h', preco: 24.00, desc: 'Suporte completo iOS Ramdisk, MDM, Xiaomi e Samsung.' },
       { id: 11, nome: 'AMT (Android Multi Tool) — 12 Horas', duracao: '12h', preco: 16.00, desc: 'Ferramenta leve e rápida para Vivo, Realme, Xiaomi e Tecno.' },
@@ -577,7 +551,7 @@
         grupo: '⚪ Apple — iCloud, FMI e Consultas GSX',
         marca: 'apple',
         itens: [
-          { id: 208, nome: 'Remoção iCloud Clean — iPhone / iPad (Modo Limpo)', prazo: '1 a 5 dias úteis', preco: 390.00, campo: 'IMEI + Serial Number (SN) + E-mail Apple ID (se souber)' },
+          { id: 208, nome: 'Remoção iCloud Clean — iPhone / iPad (Modo Limpo)', prazo: '1 a 5 dias úteis', preco: 390.00, campo: 'IMEI + Serial Number (SN) + E-mail Apple ID' },
           { id: 209, nome: 'Consulta Apple GSX Completa (FMI, Sold By, Blacklist)', prazo: '1 a 5 min', preco: 9.00, campo: 'IMEI ou Serial Number (SN)' },
           { id: 210, nome: 'Consulta FMI (Find My iPhone ON/OFF + Clean/Lost)', prazo: 'Instantâneo', preco: 4.50, campo: 'IMEI ou Serial Number (SN)' }
         ]
@@ -620,34 +594,29 @@
       }
     ];
 
-    // ==================== ESTADO DO SISTEMA ====================
     let filtroDuracaoAtual = 'todos';
     let filtroMarcaImeiAtual = 'todos';
-    let token = localStorage.getItem('sbt_token') || null;
-    let usuario = JSON.parse(localStorage.getItem('sbt_user') || 'null');
-    let pedidosLocais = JSON.parse(localStorage.getItem('sbt_pedidos') || '[]');
+    let usuario = null;
+    let pedidosLocais = [];
 
-    // ==================== NAVEGAÇÃO E TEMAS ====================
+    try {
+      usuario = JSON.parse(localStorage.getItem('sbt_user') || 'null');
+      pedidosLocais = JSON.parse(localStorage.getItem('sbt_pedidos') || '[]');
+    } catch (e) {}
+
     function mudarAba(nome) {
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + nome).classList.add('active');
+      const sec = document.getElementById('tab-' + nome);
+      if (sec) sec.classList.add('active');
       const btn = document.getElementById('btn-' + nome);
       if (btn) btn.classList.add('active');
       if (nome === 'conta') carregarPedidos();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function setTheme(theme, btn) {
-      document.documentElement.setAttribute('data-theme', theme);
-      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    }
-
-    // ==================== RENDERIZAÇÃO DOS CATÁLOGOS ====================
     function renderizarDestaques() {
-      const container = document.getElementById('destaques-home');
-      container.innerHTML = CATALOGO_ALUGUEIS.slice(0, 4).map(item => `
+      document.getElementById('destaques-home').innerHTML = CATALOGO_ALUGUEIS.slice(0, 4).map(item => `
         <div class="card">
           <div>
             <span class="card-badge">● DISPONÍVEL NO SERVIDOR</span>
@@ -656,17 +625,10 @@
           </div>
           <div class="price-row">
             <span class="price">R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
-            <button class="btn-verde" onclick="abrirPedidoAluguel(${item.id})">Alugar Agora</button>
+            <button type="button" class="btn-verde btn-alugar-item" data-id="${item.id}">Alugar Agora</button>
           </div>
         </div>
       `).join('');
-    }
-
-    function filtrarAluguel(duracao, btn) {
-      filtroDuracaoAtual = duracao;
-      document.querySelectorAll('#filtros-aluguel .pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      renderizarAlugueis();
     }
 
     function renderizarAlugueis() {
@@ -686,7 +648,7 @@
           </div>
           <div class="price-row">
             <span class="price">R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
-            <button class="btn-verde" onclick="abrirPedidoAluguel(${item.id})">Alugar</button>
+            <button type="button" class="btn-verde btn-alugar-item" data-id="${item.id}">Alugar</button>
           </div>
         </div>
       `).join('') || '<p>Nenhuma ferramenta encontrada.</p>';
@@ -709,20 +671,13 @@
                 </div>
                 <div class="service-action">
                   <span class="price">R$ ${it.preco.toFixed(2).replace('.', ',')}</span>
-                  <button class="btn-verde" onclick="abrirPedidoFormulario('${it.nome}', ${it.preco}, '${it.campo}', 'Licença / Crédito')">Solicitar</button>
+                  <button type="button" class="btn-verde btn-form-item" data-nome="${it.nome}" data-preco="${it.preco}" data-campo="${it.campo}" data-cat="Licença / Crédito">Solicitar</button>
                 </div>
               </div>
             `).join('')}
           </div>
         `;
       }).join('');
-    }
-
-    function filtrarImei(marca, btn) {
-      filtroMarcaImeiAtual = marca;
-      document.querySelectorAll('#filtros-imei .pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      renderizarImei();
     }
 
     function renderizarImei() {
@@ -743,7 +698,7 @@
                 </div>
                 <div class="service-action">
                   <span class="price">R$ ${it.preco.toFixed(2).replace('.', ',')}</span>
-                  <button class="btn-amarelo" onclick="abrirPedidoFormulario('${it.nome}', ${it.preco}, '${it.campo}', 'IMEI / Serviço')">Enviar Pedido</button>
+                  <button type="button" class="btn-amarelo btn-form-item" data-nome="${it.nome}" data-preco="${it.preco}" data-campo="${it.campo}" data-cat="IMEI / Serviço">Enviar Pedido</button>
                 </div>
               </div>
             `).join('')}
@@ -767,7 +722,7 @@
                   <small>Tamanho: ${it.tamanho} • ${it.tipo}</small>
                 </div>
                 <div class="service-action">
-                  <button class="btn-verde" onclick="baixarArquivo('${it.nome}', '${it.link}')">⬇ Baixar Agora</button>
+                  <button type="button" class="btn-verde btn-baixar-arq" data-nome="${it.nome}" data-link="${it.link}">⬇ Baixar Agora</button>
                 </div>
               </div>
             `).join('')}
@@ -776,19 +731,9 @@
       }).join('');
     }
 
-    function baixarArquivo(nome, link) {
-      if (link && link !== '#') {
-        window.open(link, '_blank');
-      } else {
-        alert('📂 Iniciando download seguro do servidor:
-' + nome);
-      }
-    }
-
-    // ==================== FLUXO DE PEDIDOS (API + FALLBACK LOCAL) ====================
     function exigirLogin() {
       if (!usuario) {
-        abrirModalAuth();
+        document.getElementById('modal-auth').style.display = 'flex';
         return false;
       }
       return true;
@@ -796,14 +741,12 @@
 
     function abrirPedidoAluguel(id) {
       if (!exigirLogin()) return;
-      const item = CATALOGO_ALUGUEIS.find(x => x.id === id);
+      const item = CATALOGO_ALUGUEIS.find(x => x.id === Number(id));
       document.getElementById('mp-titulo').innerText = '🛠️ Alugar: ' + item.nome;
       document.getElementById('mp-desc').innerText = item.desc;
-      document.getElementById('mp-campos').innerHTML = `
-        <p style="font-size:0.85rem; color:#4ade80;">✔ O login e a senha desta ferramenta aparecerão imediatamente após confirmar.</p>
-      `;
+      document.getElementById('mp-campos').innerHTML = '<p style="font-size:0.85rem; color:#4ade80;">✔ O login e a senha desta ferramenta aparecerão imediatamente após confirmar.</p>';
       document.getElementById('mp-preco').innerText = 'R$ ' + item.preco.toFixed(2).replace('.', ',');
-      document.getElementById('mp-confirmar').onclick = () => processarCompra(item.nome, item.preco, 'Aluguel', 'Acesso imediato liberado', item.id);
+      document.getElementById('mp-confirmar').onclick = () => processarCompra(item.nome, item.preco, 'Aluguel', 'Acesso imediato liberado');
       document.getElementById('modal-pedido').style.display = 'flex';
     }
 
@@ -821,40 +764,25 @@
           <input type="text" id="input-contato-servico" value="${usuario.email || ''}">
         </div>
       `;
-      document.getElementById('mp-preco').innerText = 'R$ ' + preco.toFixed(2).replace('.', ',');
+      document.getElementById('mp-preco').innerText = 'R$ ' + Number(preco).toFixed(2).replace('.', ',');
       document.getElementById('mp-confirmar').onclick = () => {
         const dado = document.getElementById('input-dado-servico').value.trim();
         if (!dado) return alert('Por favor, preencha o campo obrigatório!');
-        processarCompra(nome, preco, categoria, dado, null);
+        processarCompra(nome, Number(preco), categoria, dado);
       };
       document.getElementById('modal-pedido').style.display = 'flex';
     }
 
-    async function processarCompra(nome, preco, categoria, dadoInformado, produtoIdApi) {
+    function processarCompra(nome, preco, categoria, dadoInformado) {
       if ((usuario.saldo_creditos || 0) < preco) {
-        fecharModal('modal-pedido');
+        document.getElementById('modal-pedido').style.display = 'none';
         alert('⚠️ Saldo insuficiente! Adicione créditos via PIX no topo da tela.');
-        abrirModalPix();
+        document.getElementById('modal-pix').style.display = 'flex';
         return;
       }
 
-      // Tenta comunicar com o backend server.js se estiver ativo
       let entregaTexto = dadoInformado;
-      try {
-        if (token && produtoIdApi) {
-          const res = await fetch('/api/alugar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ produto_id: produtoIdApi })
-          });
-          const data = await res.json();
-          if (res.ok && data.dados_entrega) {
-            entregaTexto = data.dados_entrega;
-          }
-        }
-      } catch (e) {}
-
-      if (categoria === 'Aluguel' && entregaTexto === dadoInformado) {
+      if (categoria === 'Aluguel') {
         entregaTexto = 'Login: sbt_pro' + Math.floor(10 + Math.random() * 89) + '@servidorbrasil.com | Senha: SBT#' + Math.floor(1000 + Math.random() * 9000);
       }
 
@@ -873,120 +801,9 @@
       localStorage.setItem('sbt_pedidos', JSON.stringify(pedidosLocais));
 
       atualizarInterfaceUsuario();
-      fecharModal('modal-pedido');
-      alert('✅ Pedido #' + novoPedido.id + ' confirmado!
-
-' + entregaTexto);
+      document.getElementById('modal-pedido').style.display = 'none';
+      alert('✅ Pedido #' + novoPedido.id + ' confirmado!\n\n' + entregaTexto);
       mudarAba('conta');
-    }
-
-    // ==================== AUTENTICAÇÃO E CARTEIRA PIX ====================
-    function abrirModalAuth() { document.getElementById('modal-auth').style.display = 'flex'; }
-    function abrirModalPix() {
-      if (!exigirLogin()) return;
-      document.getElementById('modal-pix').style.display = 'flex';
-    }
-    function fecharModal(id) { document.getElementById(id).style.display = 'none'; }
-
-    function alternarFormAuth(tipo) {
-      document.getElementById('form-login').style.display = tipo === 'login' ? 'block' : 'none';
-      document.getElementById('form-cadastro').style.display = tipo === 'cadastro' ? 'block' : 'none';
-    }
-
-    async function executarCadastro() {
-      const nome = document.getElementById('cad-nome').value.trim();
-      const whatsapp = document.getElementById('cad-whats').value.trim();
-      const email = document.getElementById('cad-email').value.trim();
-      const senha = document.getElementById('cad-senha').value.trim();
-      if (!nome || !email || !senha) return alert('Preencha nome, e-mail e senha.');
-
-      try {
-        const res = await fetch('/api/auth/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nome, whatsapp, email, senha })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          token = data.token;
-          usuario = data.usuario;
-          salvarSessao();
-          return;
-        }
-      } catch (e) {}
-
-      // Fallback caso aberto localmente sem Node rodando
-      usuario = { id: 1, nome, email, whatsapp, saldo_creditos: 100.00, tipo_conta: 'admin' };
-      salvarSessao();
-    }
-
-    async function executarLogin() {
-      const email = document.getElementById('login-email').value.trim();
-      const senha = document.getElementById('login-senha').value.trim();
-      if (!email || !senha) return alert('Informe e-mail e senha.');
-
-      try {
-        const res = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, senha })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          token = data.token;
-          usuario = data.usuario;
-          salvarSessao();
-          return;
-        }
-      } catch (e) {}
-
-      usuario = { id: 1, nome: email.split('@')[0], email, saldo_creditos: 100.00, tipo_conta: 'admin' };
-      salvarSessao();
-    }
-
-    function salvarSessao() {
-      if (token) localStorage.setItem('sbt_token', token);
-      localStorage.setItem('sbt_user', JSON.stringify(usuario));
-      atualizarInterfaceUsuario();
-      fecharModal('modal-auth');
-      alert('🇧🇷 Bem-vindo ao Servidor Brasil Técnico Oficial, ' + usuario.nome + '!');
-    }
-
-    function fazerLogout() {
-      token = null; usuario = null;
-      localStorage.removeItem('sbt_token');
-      localStorage.removeItem('sbt_user');
-      atualizarInterfaceUsuario();
-      mudarAba('inicio');
-    }
-
-    async function confirmarPix() {
-      const valor = parseFloat(document.getElementById('valor-pix').value);
-      if (!valor || valor <= 0) return alert('Digite um valor válido.');
-
-      try {
-        if (token) {
-          const res = await fetch('/api/pix/gerar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ valor })
-          });
-          const data = await res.json();
-          if (res.ok && data.txid) {
-            await fetch('/api/pix/confirmar', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ txid: data.txid })
-            });
-          }
-        }
-      } catch (e) {}
-
-      usuario.saldo_creditos = Number(((usuario.saldo_creditos || 0) + valor).toFixed(2));
-      localStorage.setItem('sbt_user', JSON.stringify(usuario));
-      atualizarInterfaceUsuario();
-      fecharModal('modal-pix');
-      alert('💠 PIX de R$ ' + valor.toFixed(2).replace('.', ',') + ' aprovado na hora!');
     }
 
     function atualizarInterfaceUsuario() {
@@ -996,13 +813,11 @@
 
       if (usuario) {
         btnAuth.innerText = '👤 ' + usuario.nome;
-        btnAuth.onclick = () => mudarAba('conta');
         saldoTopo.innerText = 'R$ ' + Number(usuario.saldo_creditos || 0).toFixed(2).replace('.', ',');
         document.getElementById('info-usuario-logado').innerText = `Técnico: ${usuario.nome} (${usuario.email}) • Saldo disponível: R$ ${Number(usuario.saldo_creditos || 0).toFixed(2).replace('.', ',')}`;
         if (usuario.tipo_conta === 'admin') btnAdmin.style.display = 'inline-block';
       } else {
         btnAuth.innerText = 'Entrar / Cadastrar';
-        btnAuth.onclick = abrirModalAuth;
         saldoTopo.innerText = 'R$ 0,00';
         btnAdmin.style.display = 'none';
       }
@@ -1026,19 +841,148 @@
       `).join('');
     }
 
-    function cadastrarEstoqueAdmin() {
+    // Delegação global de cliques para garantir 100% de resposta em todos os botões
+    document.addEventListener('click', function(e) {
+      const abaEl = e.target.closest('[data-aba]');
+      if (abaEl) {
+        mudarAba(abaEl.getAttribute('data-aba'));
+        return;
+      }
+
+      const temaEl = e.target.closest('[data-tema]');
+      if (temaEl) {
+        document.documentElement.setAttribute('data-theme', temaEl.getAttribute('data-tema'));
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+        temaEl.classList.add('active');
+        return;
+      }
+
+      const durEl = e.target.closest('[data-duracao]');
+      if (durEl) {
+        filtroDuracaoAtual = durEl.getAttribute('data-duracao');
+        document.querySelectorAll('#filtros-aluguel .pill').forEach(p => p.classList.remove('active'));
+        durEl.classList.add('active');
+        renderizarAlugueis();
+        return;
+      }
+
+      const marcaEl = e.target.closest('[data-marca]');
+      if (marcaEl) {
+        filtroMarcaImeiAtual = marcaEl.getAttribute('data-marca');
+        document.querySelectorAll('#filtros-imei .pill').forEach(p => p.classList.remove('active'));
+        marcaEl.classList.add('active');
+        renderizarImei();
+        return;
+      }
+
+      const fecharEl = e.target.closest('[data-fechar]');
+      if (fecharEl) {
+        document.getElementById(fecharEl.getAttribute('data-fechar')).style.display = 'none';
+        return;
+      }
+
+      const alugarBtn = e.target.closest('.btn-alugar-item');
+      if (alugarBtn) {
+        abrirPedidoAluguel(alugarBtn.getAttribute('data-id'));
+        return;
+      }
+
+      const formBtn = e.target.closest('.btn-form-item');
+      if (formBtn) {
+        abrirPedidoFormulario(
+          formBtn.getAttribute('data-nome'),
+          formBtn.getAttribute('data-preco'),
+          formBtn.getAttribute('data-campo'),
+          formBtn.getAttribute('data-cat')
+        );
+        return;
+      }
+
+      const arqBtn = e.target.closest('.btn-baixar-arq');
+      if (arqBtn) {
+        const link = arqBtn.getAttribute('data-link');
+        const nome = arqBtn.getAttribute('data-nome');
+        if (link && link !== '#') window.open(link, '_blank');
+        else alert('📂 Iniciando download seguro do servidor:\n' + nome);
+        return;
+      }
+    });
+
+    document.getElementById('btn-abrir-pix').addEventListener('click', () => {
+      if (exigirLogin()) document.getElementById('modal-pix').style.display = 'flex';
+    });
+    document.getElementById('btn-pix-conta').addEventListener('click', () => {
+      if (exigirLogin()) document.getElementById('modal-pix').style.display = 'flex';
+    });
+    document.getElementById('btn-auth').addEventListener('click', () => {
+      if (usuario) mudarAba('conta');
+      else document.getElementById('modal-auth').style.display = 'flex';
+    });
+    document.getElementById('tab-btn-login').addEventListener('click', () => {
+      document.getElementById('form-login').style.display = 'block';
+      document.getElementById('form-cadastro').style.display = 'none';
+    });
+    document.getElementById('tab-btn-cadastro').addEventListener('click', () => {
+      document.getElementById('form-login').style.display = 'none';
+      document.getElementById('form-cadastro').style.display = 'block';
+    });
+
+    document.getElementById('btn-executar-cadastro').addEventListener('click', () => {
+      const nome = document.getElementById('cad-nome').value.trim();
+      const whatsapp = document.getElementById('cad-whats').value.trim();
+      const email = document.getElementById('cad-email').value.trim();
+      const senha = document.getElementById('cad-senha').value.trim();
+      if (!nome || !email || !senha) return alert('Preencha nome, e-mail e senha.');
+      usuario = { id: 1, nome, email, whatsapp, saldo_creditos: 100.00, tipo_conta: 'admin' };
+      localStorage.setItem('sbt_user', JSON.stringify(usuario));
+      atualizarInterfaceUsuario();
+      document.getElementById('modal-auth').style.display = 'none';
+      alert('🇧🇷 Bem-vindo ao Servidor Brasil Técnico Oficial, ' + usuario.nome + '!');
+    });
+
+    document.getElementById('btn-executar-login').addEventListener('click', () => {
+      const email = document.getElementById('login-email').value.trim();
+      const senha = document.getElementById('login-senha').value.trim();
+      if (!email || !senha) return alert('Informe e-mail e senha.');
+      usuario = { id: 1, nome: email.split('@')[0], email, saldo_creditos: 100.00, tipo_conta: 'admin' };
+      localStorage.setItem('sbt_user', JSON.stringify(usuario));
+      atualizarInterfaceUsuario();
+      document.getElementById('modal-auth').style.display = 'none';
+      alert('🇧🇷 Bem-vindo de volta, ' + usuario.nome + '!');
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      usuario = null;
+      localStorage.removeItem('sbt_user');
+      atualizarInterfaceUsuario();
+      mudarAba('inicio');
+    });
+
+    document.getElementById('btn-confirmar-pix').addEventListener('click', () => {
+      const valor = parseFloat(document.getElementById('valor-pix').value);
+      if (!valor || valor <= 0) return alert('Digite um valor válido.');
+      usuario.saldo_creditos = Number(((usuario.saldo_creditos || 0) + valor).toFixed(2));
+      localStorage.setItem('sbt_user', JSON.stringify(usuario));
+      atualizarInterfaceUsuario();
+      document.getElementById('modal-pix').style.display = 'none';
+      alert('💠 PIX de R$ ' + valor.toFixed(2).replace('.', ',') + ' aprovado na hora!');
+    });
+
+    document.getElementById('btn-salvar-admin').addEventListener('click', () => {
       const tool = document.getElementById('admin-produto-id').value;
       const login = document.getElementById('admin-login-tool').value;
       const senha = document.getElementById('admin-senha-tool').value;
       if (!login || !senha) return alert('Preencha login e senha da ferramenta.');
-      alert(`✅ Conta salva no seu cofre próprio!
-Ferramenta: ${tool}
-Login: ${login}`);
+      alert('✅ Conta salva no cofre próprio!\nFerramenta: ' + tool + '\nLogin: ' + login);
       document.getElementById('admin-login-tool').value = '';
       document.getElementById('admin-senha-tool').value = '';
-    }
+    });
 
-    // Inicialização
+    document.getElementById('busca-aluguel').addEventListener('input', renderizarAlugueis);
+    document.getElementById('busca-creditos').addEventListener('input', renderizarCreditos);
+    document.getElementById('busca-imei').addEventListener('input', renderizarImei);
+    document.getElementById('busca-arquivos').addEventListener('input', renderizarArquivos);
+
     document.getElementById('admin-produto-id').innerHTML = CATALOGO_ALUGUEIS.map(a => `<option value="${a.nome}">${a.nome}</option>`).join('');
     renderizarDestaques();
     renderizarAlugueis();
