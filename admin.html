@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Administrativo — Servidor Brasil Técnico Oficial</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 1280px; margin: 0 auto; }
+    .login-box {
+      max-width: 420px; margin: 80px auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; padding: 30px;
+    }
+    h1, h2, h3 { margin-bottom: 14px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 14px; margin-bottom: 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 14px;
+    }
+    button {
+      cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px;
+      font-weight: 600; font-size: 13px; transition: 0.2s; color: #fff; background: var(--accent);
+    }
+    button:hover { opacity: 0.9; }
+    .btn-green { background: var(--primary); }
+    .btn-red { background: var(--danger); }
+    .btn-yellow { background: var(--warning); color: #000; }
+    .btn-dark { background: #1e293b; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; background: var(--card); border: 1px solid var(--border);
+      padding: 18px 22px; border-radius: 12px; margin-bottom: 20px;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 18px; border-radius: 12px; text-align: center;
+    }
+    .stat-card span { color: var(--muted); font-size: 13px; display: block; margin-bottom: 6px; }
+    .stat-card strong { font-size: 26px; color: var(--primary); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .panel-section {
+      display: none; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 20px;
+    }
+    .panel-section.active { display: block; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; background: #0f172a; }
+    .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .b-pendente { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .b-ativo { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .b-concluido { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .b-estornado { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 24px; width: 100%; max-width: 480px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TELA DE LOGIN ADM -->
+    <div id="loginView" class="login-box">
+      <h2>⚙ Acesso Administrativo</h2>
+      <p style="color: var(--muted); font-size: 13px; margin-bottom: 16px;">
+        Entre com o e-mail e senha da conta administradora oficial do servidor.
+      </p>
+      <input type="email" id="admEmail" placeholder="E-mail Oficial" />
+      <input type="password" id="admSenha" placeholder="Senha Administrativa" />
+      <button class="btn-green" style="width:100%; margin-bottom: 10px;" onclick="fazerLogin()">Entrar no Painel ADM</button>
+      <button class="btn-dark" style="width:100%;" onclick="window.location.href='/'">← Voltar para a Loja</button>
+    </div>
+
+    <!-- PAINEL PRINCIPAL -->
+    <div id="adminView" class="hidden">
+      <div class="topbar">
+        <div>
+          <h2 style="margin:0;">🇧🇷 SERVIDOR BRASIL TÉCNICO — PAINEL ADMINISTRATIVO</h2>
+          <small style="color: var(--primary);">● Conectado ao banco de dados PostgreSQL</small>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn-dark" onclick="sincronizarCatalogo()">🔄 Sincronizar Itens Padrão</button>
+          <button class="btn-accent" onclick="carregarTudo()">🔄 Atualizar Dados</button>
+          <button class="btn-dark" onclick="abrirModalSenha()">🔑 Alterar Senha</button>
+          <button class="btn-dark" onclick="window.location.href='/'">🏠 Ir para Loja</button>
+          <button class="btn-red" onclick="sair()">🚪 Sair</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card"><span>OS Aguardando Resposta</span><strong id="statPendentes">0</strong></div>
+        <div class="stat-card"><span>PIX em Análise</span><strong id="statPix" style="color: var(--warning);">0</strong></div>
+        <div class="stat-card"><span>Total de Pedidos</span><strong id="statPedidos">0</strong></div>
+        <div class="stat-card"><span>Itens no Catálogo</span><strong id="statProdutos">0</strong></div>
+        <div class="stat-card"><span>Contas no Cofre</span><strong id="statCofre">0</strong></div>
+        <div class="stat-card"><span>Lojistas Cadastrados</span><strong id="statUsuarios">0</strong></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="trocarAba('abaPedidos', this)">📋 Ordens de Serviço</button>
+        <button class="tab-btn" onclick="trocarAba('abaPix', this)">⚡ Recargas PIX Pendentes</button>
+        <button class="tab-btn" onclick="trocarAba('abaCatalogo', this)">📦 Gerenciar Catálogo</button>
+        <button class="tab-btn" onclick="trocarAba('abaCofre', this)">🔐 Cofre Próprio (Aluguéis)</button>
+        <button class="tab-btn" onclick="trocarAba('abaUsuarios', this)">👥 Lojistas & Saldo</button>
+      </div>
+
+      <!-- ABA 1: ORDENS DE SERVIÇO -->
+      <div id="abaPedidos" class="panel-section active">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 style="margin:0;">📥 Ordens de Serviço Recebidas</h3>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-dark" onclick="filtrarPedidos('todos')">Todas</button>
+            <button class="btn-dark" onclick="filtrarPedidos('processando')">🟡 Pendentes</button>
+            <button class="btn-dark" onclick="filtrarPedidos('ativo')">🔵 Ativos</button>
+            <button class="btn-dark" onclick="filtrarPedidos('concluido')">🟢 Concluídas</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>OS #</th>
+                <th>Lojista / WhatsApp</th>
+                <th>Serviço / Categoria</th>
+                <th>Dados Enviados / Entrega</th>
+                <th>Valor</th>
+                <th>Status</th>
+                <th>Ação do Administrador</th>
+              </tr>
+            </thead>
+            <tbody id="listaPedidos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABA 2: RECARGAS PIX PENDENTES -->
+      <div id="abaPix" class="panel-section">
+        <h3>⚡ Solicitações de Recarga PIX (Aguardando Conferência Bancária)</h3>
+        <p style="color: var(--muted); font-size: 13px; margin-bottom: 12px;">
+          Confira o recebimento no aplicativo do seu banco pelo valor e nome antes de clicar em aprovar.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>TXID</th>
+                <th>Lojista / E-mail</th>
+                <th>WhatsApp</th>
+                <th>Valor (R$)</th>
+                <th>Status</th>
+                <th>Data</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="listaPix"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABA 3: GERENCIAR CATÁLOGO -->
+      <div id="abaCatalogo" class="panel-section">
+        <h3>➕ Adicionar Novo Item ao Catálogo / Menu</h3>
+        <div class="grid-form">
+          <input type="text" id="novoNome" placeholder="Nome da Ferramenta / Serviço *" />
+          <select id="novaCategoria">
+            <option value="aluguel">🛠 Aluguéis</option>
+            <option value="licenca">🔑 Licenças / Créditos</option>
+            <option value="imei">📱 IMEI / Serviços</option>
+            <option value="arquivo">📂 Arquivos</option>
+            <option value="box">🔌 Connect / Box (USB Redirector)</option>
+          </select>
+          <input type="number" step="0.01" id="novoPreco" placeholder="Preço (R$) *" />
+          <input type="number" id="novasHoras" placeholder="Duração em Horas (só p/ Aluguel)" />
+          <input type="text" id="novoCampo" placeholder="Campo Obrigatório do Cliente (Ex: IMEI)" />
+          <input type="text" id="novaDescricao" placeholder="Descrição Curta" />
+        </div>
+        <button class="btn-green" onclick="adicionarProduto()">+ Cadastrar Item no Site</button>
+
+        <hr style="border-color: var(--border); margin: 24px 0;" />
+
+        <h3>📋 Todos os Itens Cadastrados no Site</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Categoria</th>
+                <th>Nome do Item</th>
+                <th>Preço</th>
+                <th>Horas</th>
+                <th>Campo Exigido</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="listaProdutos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABA 4: COFRE PRÓPRIO -->
+      <div id="abaCofre" class="panel-section">
+        <h3>🔐 Adicionar Conta ao Cofre Próprio (Entrega Automática)</h3>
+        <div class="grid-form">
+          <select id="cofreProdutoId"></select>
+          <input type="text" id="cofreLogin" placeholder="Login / Usuário da Ferramenta" />
+          <input type="text" id="cofreSenha" placeholder="Senha da Ferramenta" />
+        </div>
+        <button class="btn-green" onclick="adicionarContaCofre()">+ Salvar no Cofre</button>
+
+        <h4 style="margin-top: 22px;">Contas Cadastradas no Cofre</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Ferramenta</th>
+                <th>Login</th>
+                <th>Senha</th>
+                <th>Status</th>
+                <th>Excluir</th>
+              </tr>
+            </thead>
+            <tbody id="listaCofre"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABA 5: LOJISTAS E SALDO -->
+      <div id="abaUsuarios" class="panel-section">
+        <h3>👥 Lojistas Cadastrados & Ajuste Manual de Saldo</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nome / Assistência</th>
+                <th>E-mail / WhatsApp</th>
+                <th>Saldo Atual</th>
+                <th>Adicionar / Remover Saldo (R$)</th>
+              </tr>
+            </thead>
+            <tbody id="listaUsuarios"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR PRODUTO -->
+  <div id="modalEditar" class="modal-bg">
+    <div class="modal-box">
+      <h3>✏ Editar Item do Catálogo</h3>
+      <input type="hidden" id="editId" />
+      <input type="text" id="editNome" placeholder="Nome do Item *" />
+      <select id="editCategoria">
+        <option value="aluguel">🛠 Aluguéis</option>
+        <option value="licenca">🔑 Licenças / Créditos</option>
+        <option value="imei">📱 IMEI / Serviços</option>
+        <option value="arquivo">📂 Arquivos</option>
+        <option value="box">🔌 Connect / Box</option>
+      </select>
+      <input type="number" step="0.01" id="editPreco" placeholder="Preço (R$) *" />
+      <input type="number" id="editHoras" placeholder="Duração em Horas (opcional)" />
+      <input type="text" id="editCampo" placeholder="Campo Obrigatório (opcional)" />
+      <input type="text" id="editDescricao" placeholder="Descrição" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-dark" onclick="fecharModal('modalEditar')">Cancelar</button>
+        <button class="btn-green" onclick="salvarEdicaoProduto()">💾 Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ALTERAR SENHA -->
+  <div id="modalSenha" class="modal-bg">
+    <div class="modal-box">
+      <h3>🔑 Alterar Senha do Administrador</h3>
+      <input type="password" id="senhaAtual" placeholder="Senha Atual" />
+      <input type="password" id="novaSenha" placeholder="Nova Senha (mínimo 6 caracteres)" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-dark" onclick="fecharModal('modalSenha')">Cancelar</button>
+        <button class="btn-green" onclick="alterarSenhaAdm()">Salvar Senha</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('sbt_token') || '';
+    let todosPedidos = [];
+    let todosProdutos = [];
+
+    function headersAuth() {
+      return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+    }
+
+    async function verificarSessao() {
+      if (!token) return;
+      try {
+        const res = await fetch('/api/perfil', { headers: headersAuth() });
+        const user = await res.json();
+        if (res.ok && user.is_admin === 1) {
+          document.getElementById('loginView').classList.add('hidden');
+          document.getElementById('adminView').classList.remove('hidden');
+          carregarTudo();
+        }
+      } catch (e) {}
+    }
+
+    async function fazerLogin() {
+      const email = document.getElementById('admEmail').value;
+      const senha = document.getElementById('admSenha').value;
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.erro || 'Erro ao entrar.');
+      if (data.usuario.is_admin !== 1) return alert('Esta conta não possui permissão de administrador.');
+      token = data.token;
+      localStorage.setItem('sbt_token', token);
+      verificarSessao();
+    }
+
+    function sair() {
+      localStorage.removeItem('sbt_token');
+      location.reload();
+    }
+
+    function trocarAba(idAba, btn) {
+      document.querySelectorAll('.panel-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(idAba).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function abrirModalSenha() { document.getElementById('modalSenha').style.display = 'flex'; }
+    function fecharModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    async function carregarTudo() {
+      await Promise.all([carregarPedidos(), carregarPix(), carregarProdutos(), carregarCofre(), carregarUsuarios()]);
+    }
+
+    async function carregarPedidos() {
+      const res = await fetch('/api/admin/pedidos', { headers: headersAuth() });
+      if (!res.ok) return;
+      todosPedidos = await res.json();
+      document.getElementById('statPedidos').innerText = todosPedidos.length;
+      document.getElementById('statPendentes').innerText = todosPedidos.filter(p => p.status === 'processando').length;
+      renderizarPedidos(todosPedidos);
+    }
+
+    function filtrarPedidos(filtro) {
+      if (filtro === 'todos') return renderizarPedidos(todosPedidos);
+      renderizarPedidos(todosPedidos.filter(p => p.status === filtro));
+    }
+
+    function renderizarPedidos(lista) {
+      const tbody = document.getElementById('listaPedidos');
+      tbody.innerHTML = lista.map(p => {
+        let badge = 'b-pendente';
+        if (p.status === 'ativo') badge = 'b-ativo';
+        if (p.status === 'concluido') badge = 'b-concluido';
+        if (p.status === 'estornado' || p.status === 'expirado') badge = 'b-estornado';
+
+        return `
+          <tr>
+            <td><strong>#${p.id}</strong></td>
+            <td>${p.lojista_nome}<br><small style="color:var(--muted)">${p.lojista_whatsapp || p.lojista_email}</small></td>
+            <td><strong>${p.nome_servico}</strong><br><small style="color:var(--accent)">${p.categoria.toUpperCase()}</small></td>
+            <td style="max-width:300px; word-break:break-word;">${p.dados_entrega}</td>
+            <td>R$ ${p.valor.toFixed(2)}</td>
+            <td><span class="badge ${badge}">${p.status.toUpperCase()}</span></td>
+            <td>
+              ${p.status === 'processando' ? `<button class="btn-green" onclick="responderPedido(${p.id})">✅ Responder / Liberar</button>` : ''}
+              ${p.status !== 'estornado' ? `<button class="btn-red" onclick="estornarPedido(${p.id})">↩ Estornar</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function responderPedido(id) {
+      const resposta = prompt(`Digite o Login/Senha, código ou resposta para a OS #${id}:`);
+      if (!resposta) return;
+      const res = await fetch(`/api/admin/pedidos/${id}/concluir`, {
+        method: 'POST',
+        headers: headersAuth(),
+        body: JSON.stringify({ resposta })
+      });
+      const data = await res.json();
+      alert(data.mensagem || data.erro);
+      carregarPedidos();
+    }
+
+    async function estornarPedido(id) {
+      if (!confirm(`Confirmar estorno da OS #${id} e devolução do saldo ao lojista?`)) return;
+      const res = await fetch(`/api/admin/pedidos/${id}/estornar`, { method: 'POST', headers: headersAuth() });
+      const data = await res.json();
+      alert(data.mensagem || data.erro);
+      carregarTudo();
+    }
+
+    async function carregarPix() {
+      const res = await fetch('/api/admin/pix', { headers: headersAuth() });
+      if (!res.ok) return;
+      const lista = await res.json();
+      const emAnalise = lista.filter(t => t.status === 'em_analise' || t.status === 'pendente');
+      document.getElementById('statPix').innerText = lista.filter(t => t.status === 'em_analise').length;
+
+      document.getElementById('listaPix').innerHTML = lista.map(t => `
+        <tr>
+          <td>#${t.id}</td>
+          <td><code>${t.txid}</code></td>
+          <td><strong>${t.lojista_nome}</strong><br><small style="color:var(--muted)">${t.lojista_email}</small></td>
+          <td>${t.lojista_whatsapp || '-'}</td>
+          <td><strong style="color:var(--primary)">R$ ${t.valor.toFixed(2)}</strong></td>
+          <td><span class="badge ${t.status === 'aprovado' ? 'b-concluido' : 'b-pendente'}">${t.status.toUpperCase()}</span></td>
+          <td>${new Date(t.criado_em).toLocaleString('pt-BR')}</td>
+          <td>
+            ${t.status !== 'aprovado' ? `<button class="btn-green" onclick="aprovarPix(${t.id}, ${t.valor})">✅ Aprovar PIX</button>` : 'Liberado'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function aprovarPix(id, valor) {
+      if (!confirm(`Você confirma que o PIX de R$ ${valor.toFixed(2)} já caiu na sua conta bancária?`)) return;
+      const res = await fetch(`/api/admin/pix/${id}/aprovar`, { method: 'POST', headers: headersAuth() });
+      const data = await res.json();
+      alert(data.mensagem || data.erro);
+      carregarTudo();
+    }
+
+    async function carregarProdutos() {
+      const res = await fetch('/api/produtos');
+      todosProdutos = await res.json();
+      document.getElementById('statProdutos').innerText = todosProdutos.length;
+
+      document.getElementById('listaProdutos').innerHTML = todosProdutos.map(p => `
+        <tr>
+          <td>${p.id}</td>
+          <td>${p.categoria.toUpperCase()}</td>
+          <td><strong>${p.nome}</strong></td>
+          <td>R$ ${p.preco.toFixed(2)}</td>
+          <td>${p.duracao_horas || '-'}</td>
+          <td>${p.requer_campo || '-'}</td>
+          <td>
+            <button class="btn-accent" onclick="abrirEditarProduto(${p.id})">✏ Editar</button>
+            <button class="btn-red" onclick="excluirProduto(${p.id})">🗑</button>
+          </td>
+        </tr>
+      `).join('');
+
+      const alugueis = todosProdutos.filter(p => p.categoria === 'aluguel');
+      document.getElementById('cofreProdutoId').innerHTML = alugueis.map(a =>
+        `<option value="${a.id}">${a.nome}</option>`
+      ).join('');
+    }
+
+    async function adicionarProduto() {
+      const body = {
+        nome: document.getElementById('novoNome').value,
+        categoria: document.getElementById('novaCategoria').value,
+        preco: document.getElementById('novoPreco').value,
+        duracao_horas: document.getElementById('novasHoras').value,
+        requer_campo: document.getElementById('novoCampo').value,
+        descricao: document.getElementById('novaDescricao').value
+      };
+      const res = await fetch('/api/admin/produtos', { method: 'POST', headers: headersAuth(), body: JSON.stringify(body) });
+      const data = await res.json();
+      alert(data.mensagem || data.erro);
+      if (res.ok) carregarProdutos();
+    }
+
+    function abrirEditarProduto(id) {
+      const p = todosProdutos.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('editId').value = p.id;
+      document.getElementById('editNome').value = p.nome;
+      document.getElementById('editCategoria').value = p.categoria;
+      document.getElementById('editPreco').value = p.preco;
+      document.getElementById('editHoras').value = p.duracao_horas || '';
+      document.getElementById('editCampo').value = p.requer_campo || '';
+      document.getElementById('editDescricao').value = p.descricao || '';
+      document.getElementById('modalEditar').style.display = 'flex';
+    }
+
+    async function salvarEdicaoProduto() {
+      const id = document.getElementById('editId').value;
+      const body = {
+        nome: document.getElementById('editNome').value,
+        categoria: document.getElementById('editCategoria').value,
+        preco: document.getElementById('editPreco').value,
+        duracao_horas: document.getElementById('editHoras').value,
+        requer_campo: document.getElementById('editCampo').value,
+        descricao: document.getElementById('editDescricao').value
+      };
+      const res = await fetch(`/api/admin/produtos/${id}`, { method: 'PUT', headers: headersAuth(), body: JSON.stringify(body) });
+      const data = await res.json();
+      alert(data.mensagem || data.erro);
+      fecharModal('modalEditar');
+      carregarProdutos();
+    }
+
+    async function excluirProduto(id) {
+      if (!confirm('Excluir este item do catálogo?')) return;
+      const res = await fetch(`/api/admin/produtos/${id}`, { method: 'DELETE', headers: headersAuth() });
+      const data = await res.json();
+      alert(data.mensagem || data.erro);
+      carregarProdutos();
+    }
+
+    async function sincronizarCatalogo() {
+      const res = await fetch('/api/admin/sincronizar-catalogo', { method: 'POST', headers: headersAuth() });
+      const data = await res.json();
+      alert(data.mensagem || data.erro);
+      carregarProdutos();
+    }
+
+    async function carregarCofre() {
+      const res = await fetch('/api/admin/estoque', { headers: headersAuth() });
+      if (!res.ok) return;
+      const contas = await res.json();
+      document.getElementById('statCofre').innerText = contas.length;
+      document.getElementById('listaCofre').innerHTML = contas.map(c => `
+        <tr>
+          <td>${c.id}</td>
+          <td><strong>${c.produto_nome}</strong></td>
+          <td><code>${c.login_ferramenta}</code></td>
+          <td><code>${c.senha_ferramenta}</code></td>
+          <td><span class="badge ${c.status === 'disponivel' ? 'b-concluido' : 'b-ativo'}">${c.status.toUpperCase()}</span></td>
+          <td><button class="btn-red" onclick="excluirCofre(${c.id})">🗑</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function adicionarContaCofre() {
+      const body = {
+        produto_id: document.getElementById('cofreProdutoId').value,
+        login_ferramenta: document.getElementById('cofreLogin').value,
+        senha_ferramenta: document.getElementById('cofreSenha').value
+      };
+      const res = await fetch('/api/admin/estoque', { method: 'POST', headers: headersAuth(), body: JSON.stringify(body) });
+      const data = await res.json();
+      alert(data.mensagem || data.erro);
+      if (res.ok) {
+        document.getElementById('cofreLogin').value = '';
+        document.getElementById('cofreSenha').value = '';
+        carregarCofre();
+      }
+    }
+
+    async function excluirCofre(id) {
+      if (!confirm('Remover esta conta do cofre?')) return;
+      await fetch(`/api/admin/estoque/${id}`, { method: 'DELETE', headers: headersAuth() });
+      carregarCofre();
+    }
+
+    async function carregarUsuarios() {
+      const res = await fetch('/api/admin/usuarios', { headers: headersAuth() });
+      if (!res.ok) return;
+      const usuarios = await res.json();
+      document.getElementById('statUsuarios').innerText = usuarios.length;
+      document.getElementById('listaUsuarios').innerHTML = usuarios.map(u => `
+        <tr>
+          <td>${u.id}</td>
+          <td><strong>${u.nome}</strong></td>
+          <td>${u.email}<br><small style="color:var(--muted)">${u.whatsapp || '-'}</small></td>
+          <td><strong style="color:var(--primary)">R$ ${u.saldo.toFixed(2)}</strong></td>
+          <td>
+            <div style="display:flex; gap:6px; max-width:240px;">
+              <input type="number" step="0.01" id="saldoInput_${u.id}" placeholder="Ex: 50 ou -20" style="margin:0; padding:6px 10px;" />
+              <button class="btn-green" onclick="ajustarSaldo(${u.id})">Aplicar</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function ajustarSaldo(id) {
+      const valor = document.getElementById(`saldoInput_${id}`).value;
+      if (!valor) return alert('Informe um valor.');
+      const res = await fetch(`/api/admin/usuarios/${id}/creditar`, {
+        method: 'POST',
+        headers: headersAuth(),
+        body: JSON.stringify({ valor })
+      });
+      const data = await res.json();
+      alert(data.mensagem || data.erro);
+      carregarUsuarios();
+    }
+
+    async function alterarSenhaAdm() {
+      const senha_atual = document.getElementById('senhaAtual').value;
+      const nova_senha = document.getElementById('novaSenha').value;
+      const res = await fetch('/api/alterar-senha', {
+        method: 'POST',
+        headers: headersAuth(),
+        body: JSON.stringify({ senha_atual, nova_senha })
+      });
+      const data = await res.json();
+      alert(data.mensagem || data.erro);
+      if (res.ok) fecharModal('modalSenha');
+    }
+
+    verificarSessao();
+  </script>
+</body>
+</html>

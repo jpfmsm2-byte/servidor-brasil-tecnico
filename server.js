@@ -9,8 +9,11 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'CHAVE_SECRETA_SERVIDOR_BRASIL_TECNICO_2026';
-const EMAIL_ADMIN_OFICIAL = 'jpfmsm4@gmail.com';
-const SENHA_ADMIN_INICIAL = '@81532797JpfmSERVER';
+const EMAIL_ADMIN_OFICIAL = process.env.EMAIL_ADMIN_OFICIAL || 'jpfmsm4@gmail.com';
+const SENHA_ADMIN_INICIAL = process.env.SENHA_ADMIN_INICIAL || '@81532797JpfmSERVER';
+
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 
 app.use(cors());
 app.use(express.json());
@@ -20,6 +23,23 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false
 });
+
+async function notificarTelegram(mensagem) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: mensagem,
+        parse_mode: 'HTML'
+      })
+    });
+  } catch (err) {
+    console.error('Erro ao enviar notificação Telegram:', err.message);
+  }
+}
 
 const CATALOGO_COMPLETO = [
   // ================= ALUGUÉIS DE FERRAMENTAS =================
@@ -172,8 +192,8 @@ async function inicializarBanco() {
     const adminCheck = await pool.query("SELECT id FROM usuarios WHERE email = $1", [EMAIL_ADMIN_OFICIAL]);
     if (adminCheck.rows.length > 0) {
       await pool.query(
-        "UPDATE usuarios SET senha_hash = $1, is_admin = 1 WHERE email = $2",
-        [senhaAdminHash, EMAIL_ADMIN_OFICIAL]
+        "UPDATE usuarios SET is_admin = 1 WHERE email = $1",
+        [EMAIL_ADMIN_OFICIAL]
       );
     } else {
       await pool.query(
@@ -315,48 +335,69 @@ app.get('/api/produtos', async (req, res) => {
 });
 
 app.post('/api/comprar', autenticar, async (req, res) => {
+  const client = await pool.connect();
   try {
     const { produto_id, dado_cliente } = req.body;
 
-    const uRes = await pool.query("SELECT * FROM usuarios WHERE id = $1", [req.user.id]);
-    const usuario = uRes.rows[0];
-    if (!usuario) return res.status(404).json({ erro: 'Usuário não encontrado.' });
+    await client.query('BEGIN');
 
-    const pRes = await pool.query("SELECT * FROM produtos WHERE id = $1", [produto_id]);
+    const uRes = await client.query("SELECT * FROM usuarios WHERE id = $1 FOR UPDATE", [req.user.id]);
+    const usuario = uRes.rows[0];
+    if (!usuario) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ erro: 'Usuário não encontrado.' });
+    }
+
+    const pRes = await client.query("SELECT * FROM produtos WHERE id = $1", [produto_id]);
     const produto = pRes.rows[0];
-    if (!produto) return res.status(404).json({ erro: 'Produto não encontrado.' });
+    if (!produto) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ erro: 'Produto não encontrado.' });
+    }
 
     const saldoAtual = parseFloat(usuario.saldo);
     const precoProduto = parseFloat(produto.preco);
 
     if (saldoAtual < precoProduto) {
+      await client.query('ROLLBACK');
       return res.status(400).json({ erro: 'Saldo insuficiente. Adicione créditos via PIX.' });
     }
 
     if (produto.requer_campo && (!dado_cliente || !dado_cliente.trim())) {
+      await client.query('ROLLBACK');
       return res.status(400).json({ erro: `Informe: ${produto.requer_campo}` });
     }
 
     const novoSaldo = saldoAtual - precoProduto;
+    await client.query("UPDATE usuarios SET saldo = $1 WHERE id = $2", [novoSaldo, usuario.id]);
 
     if (produto.categoria === 'aluguel') {
-      const cRes = await pool.query(
-        "SELECT * FROM estoque_contas WHERE produto_id = $1 AND status = 'disponivel' LIMIT 1",
+      const cRes = await client.query(
+        "SELECT * FROM estoque_contas WHERE produto_id = $1 AND status = 'disponivel' LIMIT 1 FOR UPDATE SKIP LOCKED",
         [produto.id]
       );
       const conta = cRes.rows[0];
-      await pool.query("UPDATE usuarios SET saldo = $1 WHERE id = $2", [novoSaldo, usuario.id]);
 
       if (conta) {
         const agora = new Date();
         const fimAcesso = new Date(agora.getTime() + (produto.duracao_horas || 6) * 3600 * 1000);
         const dadosEntrega = `Login: ${conta.login_ferramenta} | Senha: ${conta.senha_ferramenta}`;
 
-        await pool.query("UPDATE estoque_contas SET status = 'em_uso' WHERE id = $1", [conta.id]);
-        await pool.query(
+        await client.query("UPDATE estoque_contas SET status = 'em_uso' WHERE id = $1", [conta.id]);
+        await client.query(
           `INSERT INTO pedidos (usuario_id, produto_id, conta_estoque_id, categoria, nome_servico, dados_entrega, valor, inicio_acesso, fim_acesso, status)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'ativo')`,
           [usuario.id, produto.id, conta.id, produto.categoria, produto.nome, dadosEntrega, precoProduto, agora, fimAcesso]
+        );
+
+        await client.query('COMMIT');
+
+        await notificarTelegram(
+          `⚡ <b>NOVA ORDEM — ALUGUEL AUTOMÁTICO</b>\n\n` +
+          `👤 <b>Lojista:</b> ${usuario.nome}\n` +
+          `🛠 <b>Ferramenta:</b> ${produto.nome}\n` +
+          `🔑 <b>Conta:</b> <code>${conta.login_ferramenta}</code>\n` +
+          `💵 <b>Valor:</b> R$ ${precoProduto.toFixed(2)}`
         );
 
         res.json({
@@ -369,10 +410,21 @@ app.post('/api/comprar', autenticar, async (req, res) => {
         const obsCliente = dado_cliente && dado_cliente.trim() ? ` (${dado_cliente.trim()})` : '';
         const dadosEntrega = `Aguardando liberação de Login/Senha pelo Administrador (${produto.duracao_horas || 6}h)${obsCliente}`;
 
-        await pool.query(
+        await client.query(
           `INSERT INTO pedidos (usuario_id, produto_id, categoria, nome_servico, dados_entrega, valor, status)
            VALUES ($1, $2, $3, $4, $5, $6, 'processando')`,
           [usuario.id, produto.id, produto.categoria, produto.nome, dadosEntrega, precoProduto]
+        );
+
+        await client.query('COMMIT');
+
+        await notificarTelegram(
+          `🚨 <b>NOVA ORDEM — ALUGUEL PENDENTE</b>\n\n` +
+          `👤 <b>Lojista:</b> ${usuario.nome}\n` +
+          `📱 <b>WhatsApp:</b> ${usuario.whatsapp || 'Não informado'}\n` +
+          `🛠 <b>Ferramenta:</b> ${produto.nome}\n` +
+          `💵 <b>Valor:</b> R$ ${precoProduto.toFixed(2)}\n` +
+          `⚠️ <i>Cofre vazio! Libere o acesso no Painel ADM.</i>`
         );
 
         res.json({
@@ -383,11 +435,21 @@ app.post('/api/comprar', autenticar, async (req, res) => {
       }
     } else {
       const dadosEntrega = `Dados enviados: ${dado_cliente ? dado_cliente.trim() : 'Solicitação padrão'}`;
-      await pool.query("UPDATE usuarios SET saldo = $1 WHERE id = $2", [novoSaldo, usuario.id]);
-      await pool.query(
+      await client.query(
         `INSERT INTO pedidos (usuario_id, produto_id, categoria, nome_servico, dados_entrega, valor, status)
          VALUES ($1, $2, $3, $4, $5, $6, 'processando')`,
         [usuario.id, produto.id, produto.categoria, produto.nome, dadosEntrega, precoProduto]
+      );
+
+      await client.query('COMMIT');
+
+      await notificarTelegram(
+        `📋 <b>NOVA ORDEM DE SERVIÇO (${produto.categoria.toUpperCase()})</b>\n\n` +
+        `👤 <b>Lojista:</b> ${usuario.nome}\n` +
+        `📱 <b>WhatsApp:</b> ${usuario.whatsapp || 'Não informado'}\n` +
+        `📦 <b>Serviço:</b> ${produto.nome}\n` +
+        `🔎 <b>Dados:</b> <code>${dado_cliente ? dado_cliente.trim() : 'Solicitação padrão'}</code>\n` +
+        `💵 <b>Valor:</b> R$ ${precoProduto.toFixed(2)}`
       );
 
       res.json({
@@ -397,7 +459,10 @@ app.post('/api/comprar', autenticar, async (req, res) => {
       });
     }
   } catch (err) {
+    await client.query('ROLLBACK');
     res.status(500).json({ erro: 'Erro ao processar pedido.' });
+  } finally {
+    client.release();
   }
 });
 
@@ -425,18 +490,88 @@ app.post('/api/pix/gerar', autenticar, async (req, res) => {
   }
 });
 
-app.post('/api/pix/confirmar', async (req, res) => {
+app.post('/api/pix/confirmar', autenticar, async (req, res) => {
   try {
     const { txid } = req.body;
-    const tRes = await pool.query("SELECT * FROM transacoes_pix WHERE txid = $1 AND status = 'pendente'", [txid]);
+    const tRes = await pool.query(
+      `SELECT t.*, u.nome, u.whatsapp 
+       FROM transacoes_pix t 
+       JOIN usuarios u ON t.usuario_id = u.id 
+       WHERE t.txid = $1 AND t.usuario_id = $2 AND t.status = 'pendente'`,
+      [txid, req.user.id]
+    );
     const tx = tRes.rows[0];
-    if (!tx) return res.status(404).json({ erro: 'Transação não encontrada ou já paga.' });
+    if (!tx) return res.status(404).json({ erro: 'Transação não encontrada ou já enviada para análise.' });
 
-    await pool.query("UPDATE transacoes_pix SET status = 'aprovado' WHERE id = $1", [tx.id]);
-    await pool.query("UPDATE usuarios SET saldo = saldo + $1 WHERE id = $2", [tx.valor, tx.usuario_id]);
-    res.json({ mensagem: 'Pagamento PIX confirmado e saldo creditado na hora!' });
+    await pool.query("UPDATE transacoes_pix SET status = 'em_analise' WHERE id = $1", [tx.id]);
+
+    await notificarTelegram(
+      `💰 <b>SOLICITAÇÃO DE CRÉDITO (PIX)</b>\n\n` +
+      `👤 <b>Lojista:</b> ${tx.nome}\n` +
+      `📱 <b>WhatsApp:</b> ${tx.whatsapp || 'Não informado'}\n` +
+      `💵 <b>Valor:</b> R$ ${parseFloat(tx.valor).toFixed(2)}\n` +
+      `🆔 <b>TXID:</b> <code>${tx.txid}</code>\n\n` +
+      `👉 <i>Confira o recebimento no banco e libere o saldo no Painel ADM.</i>`
+    );
+
+    res.json({ mensagem: 'Aviso de pagamento enviado! O administrador foi notificado e liberará seu saldo.' });
   } catch (err) {
-    res.status(500).json({ erro: 'Erro ao confirmar PIX.' });
+    res.status(500).json({ erro: 'Erro ao informar pagamento PIX.' });
+  }
+});
+
+// ================= ROTAS ADM: RECARGAS PIX =================
+app.get('/api/admin/pix', autenticar, apenasAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT t.*, u.nome AS lojista_nome, u.email AS lojista_email, u.whatsapp AS lojista_whatsapp 
+       FROM transacoes_pix t 
+       JOIN usuarios u ON t.usuario_id = u.id 
+       ORDER BY t.id DESC`
+    );
+    res.json(result.rows.map(r => ({ ...r, valor: parseFloat(r.valor) })));
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+app.post('/api/admin/pix/:id/aprovar', autenticar, apenasAdmin, async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const tRes = await client.query(
+      "SELECT * FROM transacoes_pix WHERE id = $1 AND status != 'aprovado' FOR UPDATE",
+      [req.params.id]
+    );
+    const tx = tRes.rows[0];
+    if (!tx) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ erro: 'Transação não encontrada ou já aprovada.' });
+    }
+
+    await client.query("UPDATE transacoes_pix SET status = 'aprovado' WHERE id = $1", [tx.id]);
+    const uRes = await client.query(
+      "UPDATE usuarios SET saldo = saldo + $1 WHERE id = $2 RETURNING nome, saldo",
+      [tx.valor, tx.usuario_id]
+    );
+    await client.query('COMMIT');
+
+    const usuario = uRes.rows[0];
+    if (usuario) {
+      await notificarTelegram(
+        `✅ <b>RECARGA PIX APROVADA</b>\n\n` +
+        `👤 <b>Lojista:</b> ${usuario.nome}\n` +
+        `💵 <b>Valor:</b> R$ ${parseFloat(tx.valor).toFixed(2)}\n` +
+        `💳 <b>Novo Saldo:</b> R$ ${parseFloat(usuario.saldo).toFixed(2)}`
+      );
+    }
+
+    res.json({ mensagem: `PIX de R$ ${parseFloat(tx.valor).toFixed(2)} aprovado e creditado com sucesso!` });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ erro: err.message });
+  } finally {
+    client.release();
   }
 });
 
@@ -628,7 +763,21 @@ app.post('/api/admin/usuarios/:id/creditar', autenticar, apenasAdmin, async (req
     const valor = parseFloat(req.body.valor);
     if (!valor || valor === 0) return res.status(400).json({ erro: 'Informe um valor válido.' });
 
-    await pool.query("UPDATE usuarios SET saldo = saldo + $1 WHERE id = $2", [valor, req.params.id]);
+    const uRes = await pool.query(
+      "UPDATE usuarios SET saldo = GREATEST(0, saldo + $1) WHERE id = $2 RETURNING nome, saldo",
+      [valor, req.params.id]
+    );
+    const usuario = uRes.rows[0];
+
+    if (usuario && valor > 0) {
+      await notificarTelegram(
+        `✅ <b>CRÉDITO ADICIONADO PELO ADM</b>\n\n` +
+        `👤 <b>Lojista:</b> ${usuario.nome}\n` +
+        `➕ <b>Valor Adicionado:</b> R$ ${valor.toFixed(2)}\n` +
+        `💳 <b>Novo Saldo:</b> R$ ${parseFloat(usuario.saldo).toFixed(2)}`
+      );
+    }
+
     res.json({ mensagem: `Saldo ajustado em R$ ${valor.toFixed(2)} com sucesso!` });
   } catch (err) {
     res.status(500).json({ erro: err.message });

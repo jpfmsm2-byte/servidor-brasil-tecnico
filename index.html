@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="brasil">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Servidor Brasil Técnico Oficial — Soluções GSM</title>
+  <style>
+    :root, [data-theme="brasil"] {
+      --bg-body: #04130b;
+      --bg-overlay: linear-gradient(135deg, rgba(2, 24, 12, 0.88) 0%, rgba(5, 36, 18, 0.84) 50%, rgba(12, 24, 52, 0.92) 100%);
+      --bg-card: rgba(7, 34, 19, 0.90);
+      --bg-nav: rgba(3, 20, 11, 0.96);
+      --border: rgba(254, 223, 0, 0.28);
+      --border-strong: rgba(0, 156, 59, 0.65);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --primary: #009c3b;
+      --primary-hover: #00b846;
+      --accent: #fedf00;
+      --accent-text: #04130b;
+      --blue-br: #002776;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="preto"] {
+      --bg-body: #09090b;
+      --bg-overlay: linear-gradient(180deg, rgba(9, 9, 11, 0.95) 0%, rgba(18, 18, 22, 0.96) 100%);
+      --bg-card: rgba(24, 24, 27, 0.94);
+      --bg-nav: rgba(9, 9, 11, 0.98);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(34, 197, 94, 0.5);
+      --text-main: #fafafa;
+      --text-muted: #a1a1aa;
+      --primary: #16a34a;
+      --primary-hover: #22c55e;
+      --accent: #facc15;
+      --accent-text: #09090b;
+      --blue-br: #1d4ed8;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    [data-theme="claro"] {
+      --bg-body: #f1f5f9;
+      --bg-overlay: linear-gradient(180deg, rgba(248, 250, 252, 0.93) 0%, rgba(241, 245, 249, 0.96) 100%);
+      --bg-card: rgba(255, 255, 255, 0.97);
+      --bg-nav: rgba(255, 255, 255, 0.98);
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(0, 156, 59, 0.45);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #009c3b;
+      --primary-hover: #007d2f;
+      --accent: #002776;
+      --accent-text: #ffffff;
+      --blue-br: #002776;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background-color: var(--bg-body);
+      background-image: var(--bg-overlay), url('/fundo-brasil.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .navbar {
+      background: var(--bg-nav);
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-badge {
+      background: linear-gradient(135deg, #009c3b, #fedf00);
+      color: #04130b;
+      font-weight: 900;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.5px; }
+
+    .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .theme-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+    .saldo-pill {
+      background: rgba(0, 156, 59, 0.22);
+      border: 1px solid var(--primary);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .nav-menu {
+      background: rgba(0, 0, 0, 0.22);
+      border-top: 1px solid var(--border);
+      padding: 8px 20px;
+    }
+    .nav-menu-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .menu-link {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .menu-link:hover, .menu-link.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .container { max-width: 1380px; margin: 0 auto; padding: 24px 20px 60px; }
+
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+    .hero h1 { font-size: 26px; font-weight: 900; margin-bottom: 8px; }
+    .hero p { color: var(--text-muted); font-size: 14px; max-width: 720px; line-height: 1.5; }
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+    .quick-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .q-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .q-card h3 { font-size: 16px; font-weight: 800; color: var(--accent); }
+    .q-card p { font-size: 12.5px; color: var(--text-muted); }
+    .q-card-links { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .search-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text-main);
+      font-size: 14px;
+    }
+
+    .section-box { margin-bottom: 28px; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      border-left: 4px solid var(--accent);
+      padding-left: 12px;
+    }
+    .section-header h2 { font-size: 19px; font-weight: 800; }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 14px;
+    }
+    .prod-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease;
+    }
+    .prod-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .prod-cat {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(0, 156, 59, 0.22);
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .prod-title { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+    .prod-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.4; }
+    .prod-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .prod-price { font-size: 18px; font-weight: 900; color: var(--accent); }
+
+    .orders-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--accent); font-weight: 700; }
+
+    .badge-status {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .st-ativo, .st-concluido { background: rgba(0, 156, 59, 0.25); color: #4ade80; border: 1px solid #009c3b; }
+    .st-processando { background: rgba(254, 223, 0, 0.2); color: #fde047; border: 1px solid #eab308; }
+    .st-expirado, .st-estornado { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid #ef4444; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .modal-card h3 { font-size: 18px; margin-bottom: 12px; color: var(--accent); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--text-main);
+      font-size: 14px;
+    }
+
+    .tab-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .footer {
+      text-align: center;
+      padding: 24px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-nav);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-top">
+      <div class="brand" onclick="selecionarPagina('inicio')">
+        <div class="brand-badge">BR</div>
+        <div>
+          <div class="brand-title">SERVIDOR BRASIL TÉCNICO OFICIAL JP</div>
+          <div class="brand-sub">⭐ CEARÁ • BRASIL • SOLUÇÕES GSM</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="theme-btn active" id="th-brasil" onclick="mudarTema('brasil')">🇧🇷 Brasil</button>
+        <button class="theme-btn" id="th-preto" onclick="mudarTema('preto')">🌙 Preto</button>
+        <button class="theme-btn" id="th-claro" onclick="mudarTema('claro')">☀ Claro</button>
+
+        <div class="saldo-pill" onclick="abrirModalPix()">
+          💰 Saldo: <span id="nav-saldo">R$ 0,00</span> (+ PIX)
+        </div>
+
+        <button class="btn-accent" id="btn-auth" onclick="abrirModalAuth()">👤 Entrar / Cadastrar</button>
+        <button class="btn-outline" id="btn-sair" style="display:none;" onclick="sairConta()">🚪 Sair</button>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <div class="nav-menu-inner">
+        <button class="menu-link active" id="nav-inicio" onclick="selecionarPagina('inicio')">🏠 Início</button>
+        <button class="menu-link" id="nav-aluguel" onclick="selecionarPagina('aluguel')">🛠 Aluguéis</button>
+        <button class="menu-link" id="nav-licenca" onclick="selecionarPagina('licenca')">🔑 Licenças / Créditos</button>
+        <button class="menu-link" id="nav-imei" onclick="selecionarPagina('imei')">📱 IMEI / Serviços</button>
+        <button class="menu-link" id="nav-arquivo" onclick="selecionarPagina('arquivo')">📂 Arquivos</button>
+        <button class="menu-link" id="nav-box" onclick="selecionarPagina('box')">🔌 Connect / Box</button>
+        <button class="menu-link" id="nav-tutoriais" onclick="selecionarPagina('tutoriais')">🎓 Tutoriais</button>
+        <button class="menu-link" id="nav-suporte" onclick="selecionarPagina('suporte')">🎧 Suporte</button>
+        <button class="menu-link" id="nav-conta" onclick="selecionarPagina('conta')">👤 Minha Conta</button>
+        <a href="/admin" class="menu-link" id="link-admin" style="display:none; color:var(--accent);">⚙ Painel ADM</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO -->
+    <section class="hero" id="bloco-hero">
+      <div>
+        <h1>Plataforma Oficial de Soluções GSM para Lojistas e Técnicos</h1>
+        <p>Aluguel de ferramentas profissionais, ativação de licenças oficiais, créditos, arquivos técnicos, USB Redirector e serviços remotos via IMEI/SN com saldo pré-pago via PIX.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="selecionarPagina('aluguel')">🛠 Ver Ferramentas</button>
+          <button class="btn-accent" onclick="abrirModalPix()">⚡ Recarregar Saldo PIX</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARDS RÁPIDOS IGUAL TRINKUNLOCK -->
+    <section class="quick-cards" id="bloco-cards-rapidos">
+      <div class="q-card">
+        <div>
+          <h3>🛠 Aluguel de Ferramentas</h3>
+          <p>UnlockTool, Chimera, AMT, TSM, DFT, EFT e esquemas por horas.</p>
+        </div>
+        <div class="q-card-links">
+          <button class="btn-primary" onclick="selecionarPagina('aluguel')">Ver ferramentas →</button>
+          <button class="btn-outline" onclick="abrirHistoricoCategoria('aluguel')">Histórico</button>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div>
+          <h3>🔑 Licenças / Créditos</h3>
+          <p>Licenças oficiais de 3 meses a 1 ano e pacotes de créditos digitais.</p>
+        </div>
+        <div class="q-card-links">
+          <button class="btn-primary" onclick="selecionarPagina('licenca')">Ver licenças →</button>
+          <button class="btn-outline" onclick="abrirHistoricoCategoria('licenca')">Histórico</button>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div>
+          <h3>📱 IMEI / Serviços</h3>
+          <p>Mi Cloud, FRP Samsung/Motorola via servidor e consultas GSX.</p>
+        </div>
+        <div class="q-card-links">
+          <button class="btn-primary" onclick="selecionarPagina('imei')">Ver serviços →</button>
+          <button class="btn-outline" onclick="abrirHistoricoCategoria('imei')">Histórico</button>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div>
+          <h3>📂 Arquivos & Connect</h3>
+          <p>Combination, MDM/KG Bypass, Dumps e acesso USB Redirector.</p>
+        </div>
+        <div class="q-card-links">
+          <button class="btn-primary" onclick="selecionarPagina('arquivo')">Arquivos →</button>
+          <button class="btn-outline" onclick="selecionarPagina('box')">USB Box →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA DE BUSCA -->
+    <section class="search-bar" id="bloco-busca">
+      <input type="text" id="campo-busca" class="search-input" oninput="renderizarCatalogo()" placeholder="🔍 Pesquisar ferramenta, licença, crédito, IMEI ou arquivo..." />
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-outline" onclick="selecionarPagina('inicio')">Todos</button>
+        <button class="btn-outline" onclick="selecionarPagina('aluguel')">Aluguéis</button>
+        <button class="btn-outline" onclick="selecionarPagina('licenca')">Licenças</button>
+        <button class="btn-outline" onclick="selecionarPagina('imei')">IMEI</button>
+        <button class="btn-outline" onclick="selecionarPagina('arquivo')">Arquivos</button>
+        <button class="btn-outline" onclick="selecionarPagina('box')">Connect/Box</button>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO DINÂMICO -->
+    <div id="area-catalogo"></div>
+
+    <!-- PÁGINA TUTORIAIS -->
+    <section class="orders-card" id="sec-tutoriais" style="display:none; margin-bottom:24px;">
+      <h2 style="margin-bottom:12px;">🎓 Tutoriais & Guias de Uso</h2>
+      <div class="products-grid">
+        <div class="prod-card">
+          <div>
+            <span class="prod-cat">Aluguéis</span>
+            <div class="prod-title">Como usar ferramentas alugadas (UnlockTool / Chimera / AMT)</div>
+            <div class="prod-desc">1. Escolha a ferramenta e clique em Solicitar.<br>2. Se houver conta no Cofre, o login e senha aparecem na hora em Meus Pedidos.<br>3. Não altere a senha da conta alugada para evitar bloqueio.</div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div>
+            <span class="prod-cat">Connect / USB</span>
+            <div class="prod-title">Como conectar via USB Redirector</div>
+            <div class="prod-desc">1. Baixe o cliente USB Redirector no seu PC.<br>2. Adquira o plano desejado na aba Connect / Box.<br>3. Informe seu contato/ID e aguarde a liberação da porta remota.</div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div>
+            <span class="prod-cat">IMEI / Servidor</span>
+            <div class="prod-title">Como enviar IMEI ou Número de Série corretamente</div>
+            <div class="prod-desc">Digite *#06# no discador do aparelho para conferir os 15 dígitos do IMEI ou o Serial Number (SN) antes de confirmar o pedido.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA SUPORTE -->
+    <section class="orders-card" id="sec-suporte" style="display:none; margin-bottom:24px;">
+      <h2 style="margin-bottom:10px;">🎧 Central de Suporte Especializado</h2>
+      <p style="color:var(--text-muted); margin-bottom:14px;">Precisa de ajuda com recarga PIX, liberação de ferramenta ou dúvida sobre algum serviço?</p>
+      <div style="display:flex; flex-wrap:wrap; gap:12px;">
+        <button class="btn-primary" onclick="selecionarPagina('conta')">📋 Ver Status dos Meus Pedidos</button>
+        <button class="btn-accent" onclick="abrirModalPix()">⚡ Adicionar Saldo PIX</button>
+      </div>
+    </section>
+
+    <!-- MEUS PEDIDOS & HISTÓRICO -->
+    <section class="orders-card" id="sec-pedidos">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <h2 id="titulo-historico">📋 Meus Pedidos & Ordens de Serviço</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-outline" onclick="filtrarHistorico('todos')">Todos</button>
+          <button class="btn-outline" onclick="filtrarHistorico('aluguel')">Aluguéis</button>
+          <button class="btn-outline" onclick="filtrarHistorico('licenca')">Licenças</button>
+          <button class="btn-outline" onclick="filtrarHistorico('imei')">IMEI</button>
+          <button class="btn-primary" onclick="carregarPedidos()">🔄 Atualizar Pedidos</button>
+        </div>
+      </div>
+      <p id="aviso-login-pedidos" style="color:var(--text-muted); margin-top:10px; font-size:13px;">
+        Faça login ou crie sua conta para visualizar seus pedidos, senhas liberadas e resultados de IMEI.
+      </p>
+      <table id="tabela-pedidos" style="display:none;">
+        <thead>
+          <tr>
+            <th>OS #</th>
+            <th>Serviço / Ferramenta</th>
+            <th>Categoria</th>
+            <th>Dados / Acesso Entregue</th>
+            <th>Valor</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-pedidos"></tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <strong>🇧🇷 Servidor Brasil Técnico Oficial © 2026</strong> — Plataforma de Serviços GSM & Aluguel de Ferramentas<br>
+    ⚡ JP TECH • CEARÁ
+  </footer>
+
+  <!-- MODAL SOLICITAR SERVIÇO -->
+  <div class="modal-backdrop" id="modal-pedido">
+    <div class="modal-card">
+      <h3 id="mp-titulo">Solicitar Serviço</h3>
+      <p id="mp-desc" style="font-size:13px; color:var(--text-muted); margin-bottom:10px;"></p>
+      <p style="margin-bottom:14px; font-size:15px;">Valor: <strong id="mp-valor" style="color:var(--accent);">R$ 0,00</strong></p>
+      <div class="form-group" id="mp-grupo-campo">
+        <label id="mp-label-campo">Informe os dados necessários</label>
+        <input type="text" id="mp-input-campo" placeholder="Digite aqui..." />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-outline" onclick="fecharModal('modal-pedido')">Cancelar</button>
+        <button class="btn-primary" onclick="confirmarCompra()">✅ Confirmar Pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN / CADASTRO -->
+  <div class="modal-backdrop" id="modal-auth">
+    <div class="modal-card">
+      <div class="tab-row">
+        <button class="tab-btn active" id="tab-login" onclick="trocarTabAuth('login')">Entrar</button>
+        <button class="tab-btn" id="tab-cadastro" onclick="trocarTabAuth('cadastro')">Criar Conta</button>
+      </div>
+
+      <form id="form-login" onsubmit="fazerLogin(event)">
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" id="login-email" required placeholder="seu@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" id="login-senha" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Entrar no Sistema</button>
+      </form>
+
+      <form id="form-cadastro" style="display:none;" onsubmit="fazerCadastro(event)">
+        <div class="form-group">
+          <label>Nome ou Nome da Assistência *</label>
+          <input type="text" id="cad-nome" required placeholder="Ex: João Cell Assistência" />
+        </div>
+        <div class="form-group">
+          <label>WhatsApp</label>
+          <input type="text" id="cad-whats" placeholder="(85) 99999-9999" />
+        </div>
+        <div class="form-group">
+          <label>E-mail *</label>
+          <input type="email" id="cad-email" required placeholder="seu@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Criar Senha *</label>
+          <input type="password" id="cad-senha" required minlength="6" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <button type="submit" class="btn-accent" style="width:100%;">Finalizar Cadastro</button>
+      </form>
+
+      <button class="btn-outline" style="width:100%; margin-top:10px;" onclick="fecharModal('modal-auth')">Fechar</button>
+    </div>
+  </div>
+
+  <!-- MODAL PIX -->
+  <div class="modal-backdrop" id="modal-pix">
+    <div class="modal-card">
+      <h3>⚡ Adicionar Créditos via PIX</h3>
+      <div class="form-group">
+        <label>Valor da Recarga (mínimo R$ 5,00)</label>
+        <input type="number" id="pix-valor" value="30" min="5" step="1" />
+      </div>
+      <button class="btn-accent" style="width:100%; margin-bottom:12px;" onclick="gerarPix()">Gerar Código PIX</button>
+
+      <div id="pix-resultado" style="display:none;">
+        <div class="form-group">
+          <label>PIX Copia e Cola:</label>
+          <textarea id="pix-codigo" rows="3" readonly></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="confirmarPix()">✅ Confirmar Pagamento PIX</button>
+      </div>
+
+      <button class="btn-outline" style="width:100%; margin-top:10px;" onclick="fecharModal('modal-pix')">Fechar</button>
+    </div>
+  </div>
+
+  <script>
+    let produtos = [];
+    let pedidosUsuario = [];
+    let paginaAtual = 'inicio';
+    let filtroCatPedidos = 'todos';
+    let produtoSelecionado = null;
+    let ultimoTxid = null;
+
+    const NOMES_CATEGORIAS = {
+      aluguel: '🛠 Aluguel de Ferramentas Profissionais',
+      licenca: '🔑 Licenças & Créditos Oficiais',
+      imei: '📱 Serviços Remotos por IMEI / Serial',
+      arquivo: '📂 Arquivos Técnicos & Firmwares',
+      box: '🔌 Connect / Box (USB Redirector)'
+    };
+
+    function getToken() { return localStorage.getItem('sbt_token'); }
+
+    function formatarMoeda(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function mudarTema(tema) {
+      document.documentElement.setAttribute('data-theme', tema);
+      localStorage.setItem('sbt_tema', tema);
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('th-' + tema);
+      if (btn) btn.classList.add('active');
+    }
+
+    function abrirModal(id) { document.getElementById(id).classList.add('open'); }
+    function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function abrirModalAuth() { abrirModal('modal-auth'); }
+
+    function abrirModalPix() {
+      if (!getToken()) { abrirModalAuth(); return; }
+      document.getElementById('pix-resultado').style.display = 'none';
+      abrirModal('modal-pix');
+    }
+
+    function trocarTabAuth(tab) {
+      document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+      document.getElementById('tab-cadastro').classList.toggle('active', tab === 'cadastro');
+      document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('form-cadastro').style.display = tab === 'cadastro' ? 'block' : 'none';
+    }
+
+    function selecionarPagina(pagina) {
+      paginaAtual = pagina;
+      document.querySelectorAll('.menu-link').forEach(b => b.classList.remove('active'));
+      const navBtn = document.getElementById('nav-' + pagina);
+      if (navBtn) navBtn.classList.add('active');
+
+      const isInicio = pagina === 'inicio';
+      const isCatalogo = ['inicio', 'aluguel', 'licenca', 'imei', 'arquivo', 'box'].includes(pagina);
+
+      document.getElementById('bloco-hero').style.display = isInicio ? 'flex' : 'none';
+      document.getElementById('bloco-cards-rapidos').style.display = isInicio ? 'grid' : 'none';
+      document.getElementById('bloco-busca').style.display = isCatalogo ? 'flex' : 'none';
+      document.getElementById('area-catalogo').style.display = isCatalogo ? 'block' : 'none';
+      document.getElementById('sec-tutoriais').style.display = pagina === 'tutoriais' ? 'block' : 'none';
+      document.getElementById('sec-suporte').style.display = pagina === 'suporte' ? 'block' : 'none';
+      document.getElementById('sec-pedidos').style.display = (isInicio || pagina === 'conta') ? 'block' : 'none';
+
+      if (isCatalogo) renderizarCatalogo();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function abrirHistoricoCategoria(cat) {
+      selecionarPagina('conta');
+      filtrarHistorico(cat);
+    }
+
+    function filtrarHistorico(cat) {
+      filtroCatPedidos = cat;
+      renderizarTabelaPedidos();
+    }
+
+    async function carregarProdutos() {
+      try {
+        const res = await fetch('/api/produtos');
+        produtos = await res.json();
+        renderizarCatalogo();
+      } catch (e) { console.error(e); }
+    }
+
+    function renderizarCatalogo() {
+      const container = document.getElementById('area-catalogo');
+      const termo = (document.getElementById('campo-busca').value || '').toLowerCase();
+
+      const categoriasExibir = paginaAtual === 'inicio'
+        ? ['aluguel', 'licenca', 'imei', 'arquivo', 'box']
+        : [paginaAtual];
+
+      let html = '';
+
+      categoriasExibir.forEach(cat => {
+        const itens = produtos.filter(p => {
+          const bateCat = p.categoria === cat;
+          const bateBusca = p.nome.toLowerCase().includes(termo) || (p.descricao || '').toLowerCase().includes(termo);
+          return bateCat && bateBusca;
+        });
+
+        if (itens.length === 0 && paginaAtual === 'inicio') return;
+
+        html += `
+          <section class="section-box">
+            <div class="section-header">
+              <h2>${NOMES_CATEGORIAS[cat] || cat} (${itens.length})</h2>
+            </div>
+            <div class="products-grid">
+              ${itens.length === 0 ? '<p style="color:var(--text-muted);">Nenhum item encontrado nesta categoria.</p>' : itens.map(p => `
+                <div class="prod-card">
+                  <div>
+                    <span class="prod-cat">${p.duracao_horas ? p.duracao_horas + ' Horas' : p.categoria}</span>
+                    <div class="prod-title">${p.nome}</div>
+                    <div class="prod-desc">${p.descricao || ''}</div>
+                  </div>
+                  <div class="prod-footer">
+                    <div class="prod-price">${formatarMoeda(p.preco)}</div>
+                    <button class="btn-primary" onclick="abrirModalCompra(${p.id})">Solicitar</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function abrirModalCompra(id) {
+      if (!getToken()) { abrirModalAuth(); return; }
+      produtoSelecionado = produtos.find(p => p.id === id);
+      if (!produtoSelecionado) return;
+
+      document.getElementById('mp-titulo').textContent = produtoSelecionado.nome;
+      document.getElementById('mp-desc').textContent = produtoSelecionado.descricao || '';
+      document.getElementById('mp-valor').textContent = formatarMoeda(produtoSelecionado.preco);
+
+      const grupo = document.getElementById('mp-grupo-campo');
+      const input = document.getElementById('mp-input-campo');
+      input.value = '';
+
+      if (produtoSelecionado.requer_campo) {
+        grupo.style.display = 'block';
+        document.getElementById('mp-label-campo').textContent = produtoSelecionado.requer_campo + ' *';
+        input.placeholder = produtoSelecionado.requer_campo;
+      } else {
+        grupo.style.display = 'block';
+        document.getElementById('mp-label-campo').textContent = 'Observação ou WhatsApp (opcional)';
+        input.placeholder = 'Opcional...';
+      }
+
+      abrirModal('modal-pedido');
+    }
+
+    async function confirmarCompra() {
+      if (!produtoSelecionado) return;
+      const dado_cliente = document.getElementById('mp-input-campo').value;
+
+      const res = await fetch('/api/comprar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+        body: JSON.stringify({ produto_id: produtoSelecionado.id, dado_cliente })
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.erro || 'Erro ao realizar pedido.'); return; }
+
+      fecharModal('modal-pedido');
+      alert(data.mensagem + '\n\n' + data.dados_entrega);
+      carregarPerfil();
+      carregarPedidos();
+    }
+
+    async function fazerLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const senha = document.getElementById('login-senha').value;
+
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha })
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.erro || 'Erro ao entrar.'); return; }
+
+      localStorage.setItem('sbt_token', data.token);
+      fecharModal('modal-auth');
+      carregarPerfil();
+      carregarPedidos();
+    }
+
+    async function fazerCadastro(e) {
+      e.preventDefault();
+      const payload = {
+        nome: document.getElementById('cad-nome').value,
+        whatsapp: document.getElementById('cad-whats').value,
+        email: document.getElementById('cad-email').value,
+        senha: document.getElementById('cad-senha').value
+      };
+
+      const res = await fetch('/api/cadastro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.erro || 'Erro ao cadastrar.'); return; }
+
+      localStorage.setItem('sbt_token', data.token);
+      fecharModal('modal-auth');
+      alert(data.mensagem);
+      carregarPerfil();
+      carregarPedidos();
+    }
+
+    function sairConta() {
+      localStorage.removeItem('sbt_token');
+      location.reload();
+    }
+
+    async function carregarPerfil() {
+      const token = getToken();
+      if (!token) return;
+      try {
+        const res = await fetch('/api/perfil', { headers: { Authorization: 'Bearer ' + token } });
+        if (!res.ok) { sairConta(); return; }
+        const u = await res.json();
+
+        document.getElementById('nav-saldo').textContent = formatarMoeda(u.saldo);
+        document.getElementById('btn-auth').textContent = '👤 ' + u.nome.split(' ')[0];
+        document.getElementById('btn-sair').style.display = 'inline-block';
+        if (u.is_admin) document.getElementById('link-admin').style.display = 'inline-block';
+      } catch (e) { console.error(e); }
+    }
+
+    async function carregarPedidos() {
+      const token = getToken();
+      if (!token) return;
+      try {
+        const res = await fetch('/api/meus-pedidos', { headers: { Authorization: 'Bearer ' + token } });
+        if (!res.ok) return;
+        pedidosUsuario = await res.json();
+
+        document.getElementById('aviso-login-pedidos').style.display = 'none';
+        document.getElementById('tabela-pedidos').style.display = 'table';
+        renderizarTabelaPedidos();
+      } catch (e) { console.error(e); }
+    }
+
+    function renderizarTabelaPedidos() {
+      const tbody = document.getElementById('tbody-pedidos');
+      const lista = filtroCatPedidos === 'todos'
+        ? pedidosUsuario
+        : pedidosUsuario.filter(p => p.categoria === filtroCatPedidos);
+
+      if (lista.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Nenhum pedido encontrado neste filtro.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = lista.map(p => `
+        <tr>
+          <td><strong>#${p.id}</strong></td>
+          <td><strong>${p.nome_servico}</strong></td>
+          <td style="text-transform:uppercase;">${p.categoria}</td>
+          <td><code style="background:rgba(0,0,0,0.3); padding:4px 7px; border-radius:6px;">${p.dados_entrega}</code></td>
+          <td>${formatarMoeda(p.valor)}</td>
+          <td><span class="badge-status st-${p.status}">${p.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    async function gerarPix() {
+      const valor = document.getElementById('pix-valor').value;
+      const res = await fetch('/api/pix/gerar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+        body: JSON.stringify({ valor })
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.erro || 'Erro ao gerar PIX.'); return; }
+
+      ultimoTxid = data.txid;
+      document.getElementById('pix-codigo').value = data.copia_e_cola;
+      document.getElementById('pix-resultado').style.display = 'block';
+    }
+
+    async function confirmarPix() {
+      if (!ultimoTxid) return;
+      const res = await fetch('/api/pix/confirmar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ txid: ultimoTxid })
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.erro || 'Erro ao confirmar.'); return; }
+
+      alert(data.mensagem);
+      fecharModal('modal-pix');
+      carregarPerfil();
+    }
+
+    const temaSalvo = localStorage.getItem('sbt_tema');
+    if (temaSalvo) mudarTema(temaSalvo);
+    carregarProdutos();
+    carregarPerfil();
+    carregarPedidos();
+  </script>
+</body>
+</html>
